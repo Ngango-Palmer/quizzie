@@ -1,0 +1,21 @@
+✔ TC01 register creates an account, sets a session cookie and stores only a bcrypt hash (84.562292ms)
+✔ TC02 starting a quiz returns questions without any correct answers (22.553708ms)
+✔ TC03 an all-correct submission scores 100% with feedback for every question (22.11125ms)
+✔ TC04 a mixed submission (right, wrong, blank) is scored correctly (12.964042ms)
+✔ TC05 history and stats are correct after 3 attempts (23.325333ms)
+✔ TC06 registering a duplicate username returns 409 (14.313792ms)
+✔ TC07 logging in with the wrong password returns 401 (20.085833ms)
+✔ TC08 invalid quiz input returns 400 (23.233709ms)
+✔ TC09 submitting after the time limit returns 409 (12.342667ms)
+✔ TC10 submitting the same quiz twice returns 409 (23.924458ms)
+✔ TC11 submitting another user's quiz returns 403 (22.66925ms)
+✔ TC12 logged-out access to protected routes returns 401 (16.958791ms)
+✔ TC13 SQL injection input is rejected and does not bypass login (27.193ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 755.747625

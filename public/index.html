@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quizzie</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/setup" class="brand">Quizzie</a>
+    <nav id="nav" hidden>
+      <a href="#/setup">New quiz</a>
+      <a href="#/history">History</a>
+      <span id="who" class="who"></span>
+      <button id="logout" class="link">Log out</button>
+    </nav>
+  </header>
+
+  <main id="view" aria-live="polite"></main>
+
+  <!-- Views (cloned by app.js) -->
+  <template id="tpl-auth">
+    <section class="card narrow">
+      <h1 data-title></h1>
+      <form data-form novalidate>
+        <label>Username
+          <input name="username" autocomplete="username" required minlength="3" maxlength="30">
+        </label>
+        <label>Password
+          <input name="password" type="password" required minlength="8" maxlength="72">
+        </label>
+        <p class="error" data-error role="alert"></p>
+        <button type="submit" class="primary" data-submit></button>
+      </form>
+      <p class="muted" data-switch></p>
+    </section>
+  </template>
+
+  <template id="tpl-setup">
+    <section class="card narrow">
+      <h1>Start a quiz</h1>
+      <form data-form>
+        <label>Category
+          <select name="category" required></select>
+        </label>
+        <label>Difficulty
+          <select name="difficulty">
+            <option value="any">Any</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+        <label>Number of questions <span class="muted" data-count-label>(10)</span>
+          <input name="count" type="range" min="5" max="20" value="10">
+        </label>
+        <p class="muted">You get 30 seconds per question. The server keeps the time.</p>
+        <p class="error" data-error role="alert"></p>
+        <button type="submit" class="primary">Start quiz</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-quiz">
+    <section class="card">
+      <div class="quiz-head">
+        <h1 data-title></h1>
+        <div class="timer" data-timer aria-label="Time remaining"></div>
+      </div>
+      <form data-form>
+        <ol class="questions" data-questions></ol>
+        <p class="error" data-error role="alert"></p>
+        <button type="submit" class="primary">Submit answers</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-results">
+    <section class="card">
+      <h1>Your results</h1>
+      <p class="score" data-score></p>
+      <ol class="feedback" data-feedback></ol>
+      <p><a href="#/setup" class="button primary">Take another quiz</a> <a href="#/history" class="button">View history</a></p>
+    </section>
+  </template>
+
+  <template id="tpl-history">
+    <section class="card">
+      <h1>Your progress</h1>
+      <p class="score" data-overall></p>
+      <h2>By category</h2>
+      <table data-cats><thead><tr><th>Category</th><th>Attempts</th><th>Average</th><th>Best</th></tr></thead><tbody></tbody></table>
+      <h2>Recent quizzes</h2>
+      <table data-results><thead><tr><th>Date</th><th>Category</th><th>Difficulty</th><th>Score</th><th>Time</th></tr></thead><tbody></tbody></table>
+    </section>
+  </template>
+</body>
+</html>

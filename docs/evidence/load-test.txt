@@ -1,0 +1,11 @@
+Quizzie load test, 2026-12-03T22:36:27.265Z
+Machine: Apple M2, 8 cores, Node v24.19.0
+Question bank: data/questions.json
+Workload: 50 concurrent connections, 15 s, round-robin over GET /api/categories, GET /api/results, GET /api/stats, POST /api/quizzes
+
+Requests completed: 32520  (2168 req/s average)
+Errors: 0  Timeouts: 0  Non-2xx: 0
+Latency median (p50): 19 ms
+Latency p90: 34 ms   p99: 87 ms   max: 192 ms
+
+Target "median under 200 ms at 50 concurrent users": MET
