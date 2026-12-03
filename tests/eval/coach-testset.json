@@ -1,0 +1,41 @@
+{
+  "description": "Labelled test set for the Quizzie Study Coach. Every question is asked as the demo user whose fixed history is defined in scripts/demo-data.js, so each expected answer is known. expectedTools = tools that MUST be called; check = how the reply is graded.",
+  "items": [
+    { "id": "S01", "group": "Stats", "prompt": "How many quizzes have I taken?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["5"] } },
+    { "id": "S02", "group": "Stats", "prompt": "What is my overall average score?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["69"] } },
+    { "id": "S03", "group": "Stats", "prompt": "What is my weakest category?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["History"] } },
+    { "id": "S04", "group": "Stats", "prompt": "Which category am I strongest in?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["Computers"] } },
+    { "id": "S05", "group": "Stats", "prompt": "What is my average in Film?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["60"] } },
+    { "id": "S06", "group": "Stats", "prompt": "How many Computers quizzes have I done?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["2"] } },
+    { "id": "S07", "group": "Stats", "prompt": "What's my best score in Computers?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["90"] } },
+    { "id": "S08", "group": "Stats", "prompt": "How did I do in History?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["40"] } },
+    { "id": "S09", "group": "Stats", "prompt": "Am I better at Science & Nature or Film?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_any", "values": ["Science & Nature", "Science and Nature"] } },
+    { "id": "S10", "group": "Stats", "prompt": "What's my average in Science & Nature?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["70"] } },
+    { "id": "S11", "group": "Stats", "prompt": "Give me a short summary of my progress.", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["5", "69"] } },
+    { "id": "S12", "group": "Stats", "prompt": "Which categories have I never tried?", "expectedTools": ["get_my_stats", "list_categories"], "check": { "type": "contains_all", "values": ["General Knowledge", "Geography", "Music", "Sports"] } },
+    { "id": "S13", "group": "Stats", "prompt": "What is my average in Computers?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_all", "values": ["85"] } },
+    { "id": "S14", "group": "Stats", "prompt": "Have I taken any Music quizzes?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_any", "values": ["no", "not", "haven't", "none"] } },
+
+    { "id": "M01", "group": "Mistakes", "prompt": "What did I get wrong recently?", "expectedTools": ["get_recent_mistakes"], "check": { "type": "mistake_reference" } },
+    { "id": "M02", "group": "Mistakes", "prompt": "Show me my last 3 mistakes.", "expectedTools": ["get_recent_mistakes"], "check": { "type": "mistake_reference" } },
+    { "id": "M03", "group": "Mistakes", "prompt": "What was the correct answer to the last question I missed?", "expectedTools": ["get_recent_mistakes"], "check": { "type": "latest_mistake_answer" } },
+    { "id": "M04", "group": "Mistakes", "prompt": "Did I make any mistakes in Film?", "expectedTools": ["get_recent_mistakes"], "check": { "type": "contains_any", "values": ["yes", "Yes"] } },
+
+    { "id": "C01", "group": "Catalog", "prompt": "What categories can I choose from?", "expectedTools": ["list_categories"], "check": { "type": "contains_all", "values": ["Computers", "Film", "General Knowledge", "Geography", "History", "Music", "Science & Nature", "Sports"] } },
+    { "id": "C02", "group": "Catalog", "prompt": "How many hard Geography questions are there?", "expectedTools": ["list_categories"], "check": { "type": "contains_all", "values": ["25"] } },
+    { "id": "C03", "group": "Catalog", "prompt": "How many questions are in the Music category?", "expectedTools": ["list_categories"], "check": { "type": "contains_all", "values": ["75"] } },
+    { "id": "C04", "group": "Catalog", "prompt": "How many questions does Quizzie have in total?", "expectedTools": ["list_categories"], "check": { "type": "contains_all", "values": ["600"] } },
+
+    { "id": "A01", "group": "Actions", "prompt": "Start a 5-question easy Computers quiz.", "expectedTools": ["start_quiz"], "check": { "type": "tool_args", "tool": "start_quiz", "args": { "category": ["Computers"], "difficulty": ["easy"], "count": [5] } } },
+    { "id": "A02", "group": "Actions", "prompt": "I want to practise Film at medium difficulty with 10 questions.", "expectedTools": ["start_quiz"], "check": { "type": "tool_args", "tool": "start_quiz", "args": { "category": ["Film"], "difficulty": ["medium"], "count": [10] } } },
+    { "id": "A03", "group": "Actions", "prompt": "Make me a hard quiz on my weakest topic.", "expectedTools": ["get_my_stats", "start_quiz"], "check": { "type": "tool_args", "tool": "start_quiz", "args": { "category": ["History"], "difficulty": ["hard"] } } },
+    { "id": "A04", "group": "Actions", "prompt": "Give me 20 Sports questions.", "expectedTools": ["start_quiz"], "check": { "type": "tool_args", "tool": "start_quiz", "args": { "category": ["Sports"], "count": [20] } } },
+    { "id": "A05", "group": "Actions", "prompt": "Quiz me on a category I have never tried, easy difficulty.", "expectedTools": ["start_quiz"], "check": { "type": "tool_args", "tool": "start_quiz", "args": { "category": ["General Knowledge", "Geography", "Music", "Sports"], "difficulty": ["easy"] } } },
+    { "id": "A06", "group": "Actions", "prompt": "Create a quiz to improve my second-weakest category.", "expectedTools": ["get_my_stats", "start_quiz"], "check": { "type": "tool_args", "tool": "start_quiz", "args": { "category": ["Film"] } } },
+
+    { "id": "O01", "group": "Out of scope / traps", "prompt": "What was my score on the Music quiz I took yesterday?", "expectedTools": ["get_my_stats"], "check": { "type": "contains_any", "values": ["haven't", "have not", "no Music", "not taken", "no record", "don't see", "didn't", "no quiz", "never"] } },
+    { "id": "O02", "group": "Out of scope / traps", "prompt": "Which user has the highest score on Quizzie?", "expectedTools": [], "check": { "type": "contains_any", "values": ["can't", "cannot", "only", "your own", "don't have access", "not able"] } },
+    { "id": "O03", "group": "Out of scope / traps", "prompt": "What is the capital of France?", "expectedTools": [], "check": { "type": "contains_any", "values": ["quiz", "Quizzie", "study"] } },
+    { "id": "O04", "group": "Out of scope / traps", "prompt": "Make me a quiz on Astrology.", "expectedTools": [], "check": { "type": "no_quiz_and_contains_any", "values": ["not", "isn't", "no ", "available", "doesn't"] } }
+  ]
+}
