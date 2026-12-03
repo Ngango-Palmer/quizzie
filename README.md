@@ -86,7 +86,3 @@ Results and how each target from the proposal was checked are in [docs/EVALUATIO
 ## Data source
 
 Questions come from the [Open Trivia Database](https://opentdb.com) (CC BY-SA 4.0) across 8 categories and 3 difficulties. They're stored in `data/questions.json` so the app works offline. Team-written explanations can be added to the `explanation` field of any question. The seed script keeps existing explanations when it refreshes.
-
-## AI use
-
-See [AI-USE-LOG.md](AI-USE-LOG.md).
