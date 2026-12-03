@@ -2,6 +2,8 @@
 
 An online quiz platform with instant server-side feedback. You pick a category, difficulty and number of questions, then answer against a timer. The **server** chooses the questions, keeps the time, scores your attempt and returns feedback for each question. It also keeps your history and averages per category.
 
+**Live demo:** <https://quizzie-v5xf.onrender.com> (free hosting: the first load after a quiet period takes about a minute, and accounts reset when the server restarts).
+
 ITEC 4020 A (Fall 2026), group project, team **PSJP**:
 
 | Member | Role |
