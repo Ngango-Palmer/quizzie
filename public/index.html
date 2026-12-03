@@ -13,6 +13,8 @@
     <nav id="nav" hidden>
       <a href="#/setup">New quiz</a>
       <a href="#/history">History</a>
+      <a href="#/coach">Coach</a>
+      <a href="#/evaluation">Evaluation</a>
       <span id="who" class="who"></span>
       <button id="logout" class="link">Log out</button>
     </nav>
@@ -94,6 +96,35 @@
       <table data-cats><thead><tr><th>Category</th><th>Attempts</th><th>Average</th><th>Best</th></tr></thead><tbody></tbody></table>
       <h2>Recent quizzes</h2>
       <table data-results><thead><tr><th>Date</th><th>Category</th><th>Difficulty</th><th>Score</th><th>Time</th></tr></thead><tbody></tbody></table>
+    </section>
+  </template>
+  <template id="tpl-coach">
+    <section class="card">
+      <h1>Study Coach <span class="badge">AI</span></h1>
+      <p class="muted">Ask about your results or ask for a quiz. The coach looks things up in your own quiz history before it answers.</p>
+      <div class="chips" data-chips></div>
+      <ol class="chat" data-chat aria-live="polite"></ol>
+      <form data-form class="chat-form">
+        <label class="sr-only" for="coach-input">Message</label>
+        <input id="coach-input" name="message" maxlength="1000" autocomplete="off" placeholder="e.g. What's my weakest topic? Make me a hard quiz on it.">
+        <button type="submit" class="primary" data-send>Send</button>
+      </form>
+      <p class="error" data-error role="alert"></p>
+    </section>
+  </template>
+
+  <template id="tpl-evaluation">
+    <section class="card">
+      <h1>AI coach evaluation</h1>
+      <p class="muted" data-meta></p>
+      <table data-summary><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody></tbody></table>
+      <h2>Accuracy by question group</h2>
+      <div class="chart" data-chart role="img" aria-label="Bar chart of answer and tool accuracy by question group"></div>
+      <table data-groups><thead><tr><th>Group</th><th>Questions</th><th>Answer accuracy</th><th>Tool accuracy</th><th>Avg latency</th></tr></thead><tbody></tbody></table>
+      <h2>Wrong answers and flags</h2>
+      <ul class="failures" data-failures></ul>
+      <h2>Live server log</h2>
+      <p data-live></p>
     </section>
   </template>
 </body>

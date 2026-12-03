@@ -3,7 +3,7 @@
 // All server text is inserted with textContent (never innerHTML) to prevent XSS.
 
 const view = document.getElementById('view');
-const state = { user: null, quiz: null, timerId: null, lastResult: null };
+const state = { user: null, quiz: null, timerId: null, lastResult: null, coachHistory: [] };
 
 // ---------- API helper ----------
 async function api(method, url, body) {
@@ -211,6 +211,173 @@ async function historyView() {
   }
 }
 
+
+// ---------- AI Study Coach ----------
+const COACH_EXAMPLES = [
+  "What's my weakest category?",
+  'Summarize my progress.',
+  'What did I get wrong recently?',
+  'Make me a hard quiz on my weakest topic.',
+];
+
+function coachView() {
+  const root = render('tpl-coach');
+  const chat = $(root, 'chat');
+  const form = $(root, 'form');
+  const input = form.elements.message;
+  const send = $(root, 'send');
+
+  function addMessage(role, text, extra = {}) {
+    const li = el('li', undefined, `msg ${role}`);
+    li.append(el('p', text));
+    if (extra.toolCalls?.length) {
+      const tools = el('p', undefined, 'tools');
+      tools.append('Looked up: ');
+      for (const t of extra.toolCalls) tools.append(el('span', t.name.replaceAll('_', ' '), t.isError ? 'tag err' : 'tag'));
+      li.append(tools);
+    }
+    if (extra.quiz) {
+      const btn = el('button', `Start ${extra.quiz.category} quiz (${extra.quiz.questions.length} questions)`, 'primary');
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        state.quiz = { ...extra.quiz, clientStart: Date.now() };
+        location.hash = '#/quiz';
+      });
+      li.append(btn);
+    }
+    chat.append(li);
+    li.scrollIntoView({ block: 'nearest' });
+  }
+
+  for (const m of state.coachHistory) addMessage(m.role, m.content);
+  if (!state.coachHistory.length) addMessage('assistant', 'Hi! Ask me about your results, or ask for a quiz.');
+
+  const chips = $(root, 'chips');
+  for (const ex of COACH_EXAMPLES) {
+    const b = el('button', ex, 'chip');
+    b.type = 'button';
+    b.addEventListener('click', () => { input.value = ex; form.requestSubmit(); });
+    chips.append(b);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = input.value.trim();
+    if (!message) return;
+    $(root, 'error').textContent = '';
+    addMessage('user', message);
+    input.value = '';
+    send.disabled = true;
+    const thinking = el('li', 'Thinking…', 'msg assistant pending');
+    chat.append(thinking);
+    try {
+      const res = await api('POST', '/api/coach', { message, history: state.coachHistory });
+      thinking.remove();
+      addMessage('assistant', res.reply, res);
+      state.coachHistory.push({ role: 'user', content: message }, { role: 'assistant', content: res.reply });
+      state.coachHistory = state.coachHistory.slice(-10);
+    } catch (err) {
+      thinking.remove();
+      if (!handleAuthError(err)) showError(root, err);
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  });
+  input.focus();
+}
+
+// ---------- Evaluation page (public) ----------
+function barChart(groups) {
+  // Grouped bar chart drawn as inline SVG (no chart library needed).
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 640; const H = 260; const pad = { l: 40, r: 10, t: 10, b: 50 };
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('class', 'bars');
+  const plotH = H - pad.t - pad.b;
+  const slot = (W - pad.l - pad.r) / groups.length;
+  const mk = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    svg.append(n);
+    return n;
+  };
+  for (const tick of [0, 25, 50, 75, 100]) {
+    const y = pad.t + plotH * (1 - tick / 100);
+    mk('line', { x1: pad.l, x2: W - pad.r, y1: y, y2: y, class: 'grid' });
+    mk('text', { x: pad.l - 6, y: y + 4, class: 'axis', 'text-anchor': 'end' }, `${tick}%`);
+  }
+  groups.forEach((g, i) => {
+    const x0 = pad.l + i * slot + slot * 0.15;
+    const bw = slot * 0.33;
+    [['answerAccuracy', 'bar-a'], ['toolAccuracy', 'bar-b']].forEach(([key, cls], j) => {
+      const h = plotH * (g[key] / 100);
+      const r = mk('rect', { x: x0 + j * bw, y: pad.t + plotH - h, width: bw - 4, height: h, class: cls, rx: 3 });
+      mk('title', {}, `${g.group}: ${key === 'answerAccuracy' ? 'answer' : 'tool'} accuracy ${g[key]}%`);
+      r.append(svg.lastChild);
+      mk('text', { x: x0 + j * bw + (bw - 4) / 2, y: pad.t + plotH - h - 4, class: 'val', 'text-anchor': 'middle' }, `${g[key]}`);
+    });
+    mk('text', { x: pad.l + i * slot + slot / 2, y: H - pad.b + 18, class: 'axis', 'text-anchor': 'middle' }, g.group.split(' /')[0]);
+  });
+  return svg;
+}
+
+async function evaluationView() {
+  const root = render('tpl-evaluation');
+  let data;
+  try {
+    data = await api('GET', '/api/evaluation');
+  } catch (err) {
+    $(root, 'meta').textContent = err.message;
+    return;
+  }
+  const { offline, live } = data;
+  $(root, 'live').textContent = live.requests
+    ? `${live.requests} coach requests served by this server · average latency ${live.avgLatencyMs} ms · ${live.failures} failures`
+    : 'No coach requests logged on this server yet.';
+  if (!offline) {
+    $(root, 'meta').textContent = 'The evaluation has not been run yet. Run "npm run eval" to generate results.';
+    return;
+  }
+  $(root, 'meta').textContent = `Model ${offline.model} · ${offline.testSetSize} labelled test questions · run ${new Date(offline.runAt).toLocaleString()}`;
+  const s = offline.summary;
+  const sum = $(root, 'summary').tBodies[0];
+  for (const [k, v] of [
+    ['Answer accuracy', `${s.answerAccuracy}%`],
+    ['Tool-selection accuracy', `${s.toolSelectionAccuracy}%`],
+    ['Hallucination rate (auto-flagged)', `${s.hallucinationRate}%`],
+    ['Average latency', `${s.avgLatencyMs} ms (p95 ${s.p95LatencyMs} ms)`],
+    ['Cost per 100 requests', `$${s.costPer100RequestsUsd}`],
+  ]) {
+    const tr = document.createElement('tr');
+    tr.append(el('td', k), el('td', v));
+    sum.append(tr);
+  }
+  const chart = $(root, 'chart');
+  chart.append(barChart(offline.groups));
+  const legend = el('p', undefined, 'legend');
+  legend.append(el('span', 'Answer accuracy', 'key a'), el('span', 'Tool accuracy', 'key b'));
+  chart.append(legend);
+  const gt = $(root, 'groups').tBodies[0];
+  for (const g of offline.groups) {
+    const tr = document.createElement('tr');
+    tr.append(el('td', g.group), el('td', g.n), el('td', `${g.answerAccuracy}%`), el('td', `${g.toolAccuracy}%`), el('td', `${g.avgLatencyMs} ms`));
+    gt.append(tr);
+  }
+  const fl = $(root, 'failures');
+  const bad = offline.items.filter((r) => !r.answerOk || !r.toolOk || r.hallucinationFlags.length);
+  if (!bad.length) fl.append(el('li', 'No failures in this run.'));
+  for (const r of bad) {
+    const li = document.createElement('li');
+    li.append(el('strong', `${r.id} `), el('span', `"${r.prompt}" → ${r.reply}`));
+    const why = [!r.answerOk && 'wrong answer', !r.toolOk && 'missing tool', ...r.hallucinationFlags].filter(Boolean).join('; ');
+    li.append(el('span', ` (${why})`, 'muted'));
+    fl.append(li);
+  }
+}
+
 // ---------- Routing ----------
 function stopTimer() {
   if (state.timerId) clearInterval(state.timerId);
@@ -234,12 +401,15 @@ const routes = {
   '#/quiz': quizView,
   '#/results': resultsView,
   '#/history': historyView,
+  '#/coach': coachView,
+  '#/evaluation': evaluationView,
 };
 const PUBLIC = new Set(['#/login', '#/register']);
+const OPEN = new Set(['#/evaluation']); // viewable with or without logging in
 
 function router() {
   const hash = routes[location.hash] ? location.hash : '#/setup';
-  if (!state.user && !PUBLIC.has(hash)) { location.hash = '#/login'; return; }
+  if (!state.user && !PUBLIC.has(hash) && !OPEN.has(hash)) { location.hash = '#/login'; return; }
   if (state.user && PUBLIC.has(hash)) { location.hash = '#/setup'; return; }
   routes[hash]();
 }
@@ -247,6 +417,7 @@ function router() {
 document.getElementById('logout').addEventListener('click', async () => {
   await api('POST', '/api/auth/logout').catch(() => {});
   state.user = null;
+  state.coachHistory = [];
   setNav();
   location.hash = '#/login';
 });
