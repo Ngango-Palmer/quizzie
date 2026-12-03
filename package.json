@@ -11,6 +11,8 @@
     "seed:offline": "node scripts/seed.js --offline",
     "test": "node --test \"tests/**/*.test.js\"",
     "coverage": "c8 --all --reporter=text --reporter=html --include=src node --test \"tests/**/*.test.js\"",
+    "eval": "node scripts/eval-coach.js",
+    "eval:check": "node scripts/eval-coach.js --check-labels",
     "load": "node scripts/loadtest.js"
   },
   "engines": {
@@ -19,6 +21,7 @@
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "cookie-parser": "^1.4.7",
