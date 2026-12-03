@@ -49,3 +49,15 @@ CREATE TABLE IF NOT EXISTS session_answers (
   is_correct  INTEGER NOT NULL CHECK (is_correct IN (0,1)),
   PRIMARY KEY (session_id, question_id)
 );
+
+-- Server log for the AI coach (latency, token usage, tools called). No message text is stored.
+CREATE TABLE IF NOT EXISTS coach_logs (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id       INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at    INTEGER NOT NULL,           -- epoch milliseconds
+  latency_ms    INTEGER NOT NULL,
+  input_tokens  INTEGER NOT NULL DEFAULT 0,
+  output_tokens INTEGER NOT NULL DEFAULT 0,
+  tools_used    TEXT    NOT NULL,           -- JSON array of tool names
+  ok            INTEGER NOT NULL CHECK (ok IN (0,1))
+);

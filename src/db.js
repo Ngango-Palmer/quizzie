@@ -20,26 +20,9 @@ function openDatabase(file) {
 
 /** Insert questions (OpenTDB-shaped objects). Duplicates are skipped. Returns rows inserted. */
 function insertQuestions(db, questions) {
-  const stmt = db.prepare(`
-    INSERT OR IGNORE INTO questions
-      (category, difficulty, type, question, correct_answer, incorrect_answers, explanation)
-    VALUES (@category, @difficulty, @type, @question, @correct_answer, @incorrect_answers, @explanation)`);
-  const insertAll = db.transaction((rows) => {
-    let n = 0;
-    for (const q of rows) {
-      n += stmt.run({
-        category: q.category,
-        difficulty: q.difficulty,
-        type: q.type,
-        question: q.question,
-        correct_answer: q.correct_answer,
-        incorrect_answers: JSON.stringify(q.incorrect_answers),
-        explanation: q.explanation ?? null,
-      }).changes;
-    }
-    return n;
-  });
-  return insertAll(questions);
+  // Delegates to the data layer so the SQL lives in one place.
+  const { questionRepository } = require('./repositories/questions');
+  return questionRepository(db).insertMany(questions);
 }
 
 module.exports = { openDatabase, insertQuestions };
