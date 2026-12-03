@@ -1,0 +1,15 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: quizzie
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    # The free tier has no persistent disk, so reload the question bank on every start.
+    startCommand: npm run seed:offline && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"

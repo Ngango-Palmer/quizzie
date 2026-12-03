@@ -62,6 +62,18 @@ npm start                    # http://localhost:3000
 
 To refresh the question bank from Open Trivia DB, run `npm run seed`. This needs internet access and takes about 3 minutes because the API allows only one request every 5 seconds.
 
+## Deploying to Render
+
+`render.yaml` describes the service (Node, free plan):
+- **Build command:** `npm ci`
+- **Start command:** `npm run seed:offline && npm start`
+- **Health check:** `/api/health`
+- **Environment variables:** `NODE_ENV=production` (makes the session cookie `Secure` over HTTPS) and `NODE_VERSION=22`
+
+In the Render dashboard, choose **New → Blueprint**, then pick this repository.
+
+The free tier has no persistent disk. Each restart or redeploy reloads the question bank from `data/questions.json`, but **accounts and quiz history are reset**. The service also sleeps after about 15 minutes without traffic, and the first request after that takes about a minute.
+
 ## Testing and evaluation
 
 ```bash
