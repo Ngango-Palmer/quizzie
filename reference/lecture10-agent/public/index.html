@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Agent trace</title>
+<style>
+body{font-family:system-ui;margin:24px;background:#F5EFE6;color:#2F3033}h1{color:#A0762E;margin:0 0 4px}.sub{color:#6E6E6E;margin:0 0 14px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px #0002;max-width:900px}
+input{width:62%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:14px}button{background:#1B2A41;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer;margin-left:6px}
+#trace{margin-top:12px}.step{padding:8px 10px;border-left:4px solid #ccc;margin:6px 0;background:#F7F8FA;border-radius:0 8px 8px 0;font-size:14px}
+.action{border-color:#A0762E}.observation{border-color:#2E6E62}.answer{border-color:#1B2A41;background:#EEF1F7;font-weight:600}.needs_approval{border-color:#B03A2E;background:#FBE9E7}
+code{font-family:Consolas,monospace;font-size:12.5px}
+</style></head><body>
+<h1>Goal in, trace out</h1><p class="sub">The browser sends a goal, not clicks. The agent service runs the loop on the server and streams every step back (SSE). The key never leaves the server.</p>
+<div class="card">
+ <input id="goal" value="Which quizzes has maria@yorku.ca not attempted yet? Remind her by e-mail.">
+ <button id="run">Run</button><button id="approve" style="background:#B03A2E">Run with approval</button>
+ <div id="meta" class="sub"></div><div id="trace"></div></div>
+<script>
+function run(approve) {
+  trace.innerHTML = ""; meta.textContent = "";
+  const es = new EventSource(`/api/agent?goal=${encodeURIComponent(goal.value)}&approve=${approve ? 1 : 0}`);
+  const add = (cls, html) => { const d = document.createElement("div"); d.className = "step " + cls; d.innerHTML = html; trace.appendChild(d); };
+  es.addEventListener("meta", e => { const m = JSON.parse(e.data); meta.textContent = `brain: ${m.brain} · side effects approved: ${m.approve}`; });
+  es.addEventListener("action", e => { const a = JSON.parse(e.data); add("action", `<b>Step ${a.step} · Action</b> <code>${a.name}(${JSON.stringify(a.args)})</code>`); });
+  es.addEventListener("observation", e => { const o = JSON.parse(e.data); add("observation", `<b>Observation</b> <code>${JSON.stringify(o.result)}</code>`); });
+  es.addEventListener("needs_approval", e => { const o = JSON.parse(e.data); add("needs_approval", `<b>⛔ Needs human approval</b> <code>${o.name}(${JSON.stringify(o.args)})</code> — this tool has side effects. Click “Run with approval” to allow it.`); });
+  es.addEventListener("answer", e => add("answer", "Answer: " + JSON.parse(e.data).text));
+  es.addEventListener("done", e => { es.close(); const d = JSON.parse(e.data); add("", `<span style="color:#6E6E6E">done · ${d.audit} audit-log entries</span>`); });
+  es.addEventListener("error", e => { es.close(); if (e.data) add("needs_approval", "error: " + JSON.parse(e.data).message); });
+}
+document.getElementById("run").onclick = () => run(false);
+document.getElementById("approve").onclick = () => run(true);
+</script></body></html>
