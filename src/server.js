@@ -19,9 +19,9 @@ if (n === 0) console.warn('No questions in the database yet. Run "npm run seed:o
 
 const SDK = Anthropic.default || Anthropic;
 const aiClient = process.env.ANTHROPIC_API_KEY ? new SDK() : null; // reads ANTHROPIC_API_KEY itself
-if (!aiClient) console.warn('ANTHROPIC_API_KEY is not set: the AI coach is disabled.');
+if (!aiClient) console.warn('ANTHROPIC_API_KEY is not set: the coach runs with the scripted stand-in brain.');
 
 const app = createApp({ db, secureCookies, aiClient, trustProxy: process.env.TRUST_PROXY === 'true' });
 app.listen(PORT, () => {
-  console.log(`Quizzie running on port ${PORT} (${n} questions, coach ${aiClient ? 'on' : 'off'})`);
+  console.log(`Quizzie running on port ${PORT} (${n} questions, coach: ${aiClient ? 'Claude' : 'scripted'})`);
 });

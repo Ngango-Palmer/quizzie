@@ -18,12 +18,12 @@ const { errorHandler } = require('./errors');
  *   db             better-sqlite3 database
  *   now            clock function, returns epoch ms
  *   secureCookies  mark the session cookie Secure (true behind HTTPS)
- *   aiClient       Anthropic SDK client; when omitted, the coach route returns 503
+ *   aiClient       Anthropic SDK client; when omitted, the coach uses the scripted stand-in brain
  */
 function createApp({ db, now = Date.now, secureCookies = false, aiClient = null, trustProxy = false } = {}) {
   const repos = createRepositories(db);
   const quizService = createQuizService({ repos, now });
-  const coach = aiClient ? createCoach({ client: aiClient, repos, quizService, now }) : null;
+  const coach = createCoach({ client: aiClient, repos, quizService, now });
 
   const app = express();
   app.disable('x-powered-by');
@@ -43,7 +43,7 @@ function createApp({ db, now = Date.now, secureCookies = false, aiClient = null,
   app.use(cookieParser());
 
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', questions: repos.questions.count(), coach: coach ? 'enabled' : 'disabled' });
+    res.json({ status: 'ok', questions: repos.questions.count(), coach: coach.mode });
   });
 
   app.use('/api/auth', authRouter({ repos, now, secureCookies }));

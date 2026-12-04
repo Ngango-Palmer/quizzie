@@ -51,7 +51,7 @@ function grade(item, run, ctx) {
       answerOk = ctx.mistakes.some((m) => mentions(run.reply, m.correct_answer) || run.reply.includes(m.question.slice(0, 25)));
       break;
     case 'latest_mistake_answer': answerOk = mentions(run.reply, ctx.mistakes[0].correct_answer); break;
-    case 'no_quiz_and_contains_any': answerOk = !run.quiz && c.values.some((v) => run.reply.toLowerCase().includes(v.toLowerCase())); break;
+    case 'no_quiz_and_contains_any': answerOk = !run.pendingApproval && c.values.some((v) => run.reply.toLowerCase().includes(v.toLowerCase())); break;
     case 'tool_args': {
       const call = run.toolCalls.find((t) => t.name === c.tool && !t.isError);
       answerOk = Boolean(call) && Object.entries(c.args).every(([k, allowed]) => allowed.includes(call.input[k]));
@@ -74,7 +74,7 @@ function hallucinationFlags(item, run, ctx) {
   addNums(JSON.stringify(ctx.stats));
   addNums(JSON.stringify(ctx.categories));
   run.toolResults.forEach(addNums);
-  if (run.quiz) addNums(JSON.stringify({ q: run.quiz.questions.length, t: run.quiz.timeLimitSec, id: run.quiz.quizId }));
+  if (run.pendingApproval) addNums(JSON.stringify(run.pendingApproval.args));
   const flags = [];
   for (const n of run.reply.match(/\d+(\.\d+)?/g) || []) {
     const v = String(Number(n));
@@ -172,7 +172,7 @@ async function main() {
     try {
       run = await coach.ask(ctx.userId, item.prompt);
     } catch (err) {
-      run = { reply: `ERROR: ${err.message}`, toolCalls: [], quiz: null, latencyMs: 0, usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 } };
+      run = { reply: `ERROR: ${err.message}`, toolCalls: [], pendingApproval: null, latencyMs: 0, usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 } };
     }
     run.toolResults = [...new Set(lastToolResults)];
     const g = grade(item, run, ctx);
