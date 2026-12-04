@@ -233,17 +233,33 @@ function coachView() {
     if (extra.toolCalls?.length) {
       const tools = el('p', undefined, 'tools');
       tools.append('Looked up: ');
-      for (const t of extra.toolCalls) tools.append(el('span', t.name.replaceAll('_', ' '), t.isError ? 'tag err' : 'tag'));
+      for (const t of extra.toolCalls) tools.append(el('span', t.name.replaceAll('_', ' ') + (t.needsApproval ? ' (needs approval)' : ''), t.isError ? 'tag err' : 'tag'));
       li.append(tools);
     }
-    if (extra.quiz) {
-      const btn = el('button', `Start ${extra.quiz.category} quiz (${extra.quiz.questions.length} questions)`, 'primary');
-      btn.type = 'button';
-      btn.addEventListener('click', () => {
-        state.quiz = { ...extra.quiz, clientStart: Date.now() };
-        location.hash = '#/quiz';
+    if (extra.pendingApproval) {
+      // Human-in-the-loop gate (from the Lecture 10 reference): nothing is created until the user approves.
+      const { name, args } = extra.pendingApproval;
+      const row = el('p', undefined, 'approve-row');
+      const ok = el('button', 'Approve and start', 'primary');
+      const no = el('button', 'No thanks');
+      ok.type = 'button';
+      no.type = 'button';
+      ok.addEventListener('click', async () => {
+        ok.disabled = true;
+        no.disabled = true;
+        try {
+          const { quiz } = await api('POST', '/api/coach/approve', { name, args });
+          state.quiz = { ...quiz, clientStart: Date.now() };
+          location.hash = '#/quiz';
+        } catch (err) {
+          ok.disabled = false;
+          no.disabled = false;
+          if (!handleAuthError(err)) showError(view, err);
+        }
       });
-      li.append(btn);
+      no.addEventListener('click', () => { row.replaceChildren(el('span', 'Cancelled. Nothing was created.', 'muted')); });
+      row.append(ok, ' ', no);
+      li.append(row);
     }
     chat.append(li);
     li.scrollIntoView({ block: 'nearest' });
@@ -274,6 +290,7 @@ function coachView() {
       const res = await api('POST', '/api/coach', { message, history: state.coachHistory });
       thinking.remove();
       addMessage('assistant', res.reply, res);
+      $(root, 'brain').textContent = `Brain: ${res.brain}`;
       state.coachHistory.push({ role: 'user', content: message }, { role: 'assistant', content: res.reply });
       state.coachHistory = state.coachHistory.slice(-10);
     } catch (err) {

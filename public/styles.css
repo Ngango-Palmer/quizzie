@@ -141,3 +141,5 @@ th { color: var(--muted); font-weight: 600; }
 .key.a::before { background: var(--primary); }
 .key.b::before { background: var(--right); }
 .failures li { margin-bottom: 8px; }
+.approve-row { margin-top: 8px; }
+.small { font-size: 0.8rem; }
