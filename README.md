@@ -15,6 +15,16 @@ ITEC 4020 A (Fall 2026), AI-Enhanced Client-Server Application project, team **P
 
 **Live (AWS EC2):** *add the URL after deployment* · **Evaluation page:** `/#/evaluation`
 
+## Built on the instructor's reference code
+
+The coach extends Dr. Amran's **Lecture 10 Demo 2 agent** (the quiz-system agent):
+- We kept its loop, step budget, validation, approval gate and audit log.
+- We replaced its in-memory tools with our database, and its OpenAI-style adapter with Claude.
+- The original files are in [`reference/lecture10-agent/`](reference/lecture10-agent/), unchanged.
+- Every difference is explained in [docs/REFERENCE-CODE.md](docs/REFERENCE-CODE.md).
+
+**Without an API key**, the coach falls back to a scripted stand-in brain, as the reference does, so the app and the demo still work. The UI shows which brain answered.
+
 ## Choose-Your-Stack
 
 | Layer | Our choice |
@@ -37,7 +47,7 @@ Caddy on EC2 (HTTPS)  ──►  Express API on EC2 (src/)
                               ├── quizzes.js       REST routes ─┐
                               ├── results.js       REST routes  ├─► services/quizService.js (rules, scoring)
                               ├── coachRoutes.js   POST /api/coach, GET /api/evaluation
-                              │      └── ai/coach.js  tool loop ──► Claude API (Anthropic)
+                              │      └── ai/  agent.js (loop) · tools.js (4 tools) · model.js ──► Claude API
                               └── repositories/    data layer: all SQL lives here
                                      ▼
                               SQLite file (users, sessions, questions, quiz_sessions, session_answers, coach_logs)
@@ -50,7 +60,7 @@ Caddy on EC2 (HTTPS)  ──►  Express API on EC2 (src/)
 4. The **server runs the tool** through the repository layer, for the logged-in user only.
 5. The server sends the result back as `tool_result`.
 6. Claude writes the final answer from that data.
-7. If Claude called `start_quiz`, the browser shows a "Start quiz" button.
+7. `start_quiz` creates data, so it is a **side-effect tool**. The loop stops at the approval gate and the browser shows **Approve / No thanks**. Only `POST /api/coach/approve` creates the quiz, after validating the request again.
 
 Every request is logged in `coach_logs` with latency, tokens and tools used.
 
@@ -72,9 +82,10 @@ Every request is logged in `coach_logs` with latency, tokens and tools used.
 | POST | `/api/quizzes` | ✓ | Start a quiz: `{ category, difficulty, count: 5–20 }`. Returns 201, with no answers |
 | POST | `/api/quizzes/:id/submit` | ✓ | Score and feedback. 403 if not yours; 409 if already submitted or late |
 | GET | `/api/results`, `/api/stats` | ✓ | History and per-category stats |
-| POST | `/api/coach` | ✓ | `{ message, history? }` returns `{ reply, toolCalls, quiz, latencyMs, usage }`. 503 if no API key; 429 or 502 on AI errors |
+| POST | `/api/coach` | ✓ | `{ message, history? }` returns `{ reply, toolCalls, pendingApproval, brain, latencyMs, usage }`. 429 or 502 on AI errors |
+| POST | `/api/coach/approve` | ✓ | `{ name: "start_quiz", args }` returns 201 `{ quiz }`. The human-in-the-loop step; 400 if invalid |
 | GET | `/api/evaluation` | — | Latest evaluation results plus live latency from the server log |
-| GET | `/api/health` | — | Liveness, question count, whether the coach is enabled |
+| GET | `/api/health` | — | Liveness, question count, which brain the coach uses |
 
 ## Run locally
 
@@ -88,7 +99,7 @@ npm start                     # http://localhost:3000
 ## Tests and evaluation
 
 ```bash
-npm test            # 20 tests: 13 API cases + 7 coach cases (fake AI client, no API cost)
+npm test            # 22 tests: 13 API cases + 9 coach cases (fake AI client, no API cost)
 npm run coverage    # line coverage of src/
 npm run load        # 50 concurrent users for 15 s; writes docs/evidence/load-test.txt
 npm run eval:check  # checks the labelled test set against the demo history (no API calls)
