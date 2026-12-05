@@ -132,6 +132,30 @@ function quizView() {
   });
 
   const form = $(root, 'form');
+
+  // Update quiz progress and highlight selected answers.
+  const progressText = $(root, 'progress-text');
+  const progressBar = $(root, 'progress-bar');
+
+  function updateProgress() {
+    const answered = form.querySelectorAll(
+      'input[type="radio"]:checked'
+    ).length;
+
+    const total = quiz.questions.length;
+
+    progressText.textContent = `${answered} of ${total} answered`;
+    progressBar.value = total ? (answered / total) * 100 : 0;
+
+    form.querySelectorAll('.choice').forEach((choice) => {
+      const selected = choice.querySelector('input').checked;
+      choice.classList.toggle('selected', selected);
+    });
+  }
+
+  form.addEventListener('change', updateProgress);
+  updateProgress();
+
   let submitted = false;
   async function submit() {
     if (submitted) return;

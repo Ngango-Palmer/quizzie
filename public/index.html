@@ -72,7 +72,18 @@
         <div class="timer" data-timer aria-label="Time remaining"></div>
       </div>
       <form data-form>
+
+        <div class="quiz-progress">
+          <div class="progress-info">
+            <span>Quiz progress</span>
+            <span data-progress-text aria-live="polite">0 of 0 answered</span>
+          </div>
+          <progress data-progress-bar value="0" max="100"
+                    aria-label="Quiz completion"></progress>
+        </div>
+
         <ol class="questions" data-questions></ol>
+
         <p class="error" data-error role="alert"></p>
         <button type="submit" class="primary">Submit answers</button>
       </form>
