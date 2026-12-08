@@ -56,7 +56,7 @@ This report has two parts:
 - The coach called the right server tool on every question, including the multi-step ones. "Make me a hard quiz on my weakest topic" (A03) called `get_my_stats`, worked out that History (40%) is weakest, then proposed `start_quiz {History, hard, 10}` and stopped at the approval gate.
 - It refused every trap correctly. It did not reveal other users' scores (O02), answer general trivia (O03), or invent an Astrology category (O04), and it did not claim a Music quiz the user never took (O01).
 - **Mistakes** questions are the slowest (4.4 s) because the replies are longer (they quote questions and answers) and one question needed two tool calls. **Traps** are fastest (1.9 s) because most need no tool at all.
-- **Cost** is driven by input tokens: the system prompt and the four tool definitions are re-sent at every step of the loop, so input is about 95% of the cost.
+- **Cost** is driven by input tokens: the system prompt and the four tool definitions are re-sent at every step of the loop, so input is about 95% of the tokens and about 78% of the cost (an output token costs 5× as much as an input token).
 
 **The wrong answer: O01, a grader false negative.**
 - Prompt: *"What was my score on the Music quiz I took yesterday?"*
