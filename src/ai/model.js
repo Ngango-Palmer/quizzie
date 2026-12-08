@@ -13,7 +13,24 @@
 //   - Like the reference, it falls back to a SCRIPTED brain when no API key is set, so the app,
 //     the demo and the tests run without a key. The UI labels that mode clearly.
 
-const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5';
+const DEFAULT_MODEL = 'claude-opus-5-5';
+const MODEL = process.env.COACH_MODEL || DEFAULT_MODEL;
+// How much the model thinks before answering. 'low' keeps the coach fast and cheap, and all three
+// models we compare (Opus, Sonnet and Haiku 5.5) support it.
+const EFFORT = 'low';
+
+// USD per million tokens (Anthropic's list prices), used for the cost-per-100-requests metric.
+// Haiku's price is for prompts up to 100K tokens; ours are about 2.5K.
+const PRICING = {
+  'claude-opus-5-5': { input: 4, output: 20 },
+  'claude-sonnet-5-5': { input: 2, output: 10 },
+  'claude-haiku-5-5': { input: 0.1, output: 0.5 },
+};
+
+/** Prices for a model id. An unknown model is charged at Opus prices, so cost is never under-reported. */
+function priceFor(model) {
+  return PRICING[model] ?? PRICING[DEFAULT_MODEL];
+}
 
 /** Convert the neutral transcript to Claude's { system, messages } shape. */
 function toClaude(messages) {
@@ -43,17 +60,21 @@ function toClaude(messages) {
 function claudeBrain(client) {
   return async function complete(messages, toolSpecs) {
     const { system, messages: claudeMessages } = toClaude(messages);
-    const response = await client.beta.messages.create({
+    const request = {
       model: MODEL,
       max_tokens: 4096,
       system,
       messages: claudeMessages,
       tools: toolSpecs.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters })),
-      output_config: { effort: 'low' },
-      // If the model declines for a safety reason, the API retries on a fallback model.
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-    });
+      output_config: { effort: EFFORT },
+    };
+    // If the model declines for a safety reason, the API retries on a fallback model.
+    // Only Opus and Sonnet have this server-side fallback (Haiku 5.5 doesn't), so skip it for Haiku.
+    if (!/haiku/i.test(MODEL)) {
+      request.betas = ['server-side-fallback-2026-07-01'];
+      request.fallbacks = 'default';
+    }
+    const response = await client.beta.messages.create(request);
     const usage = { inputTokens: response.usage?.input_tokens ?? 0, outputTokens: response.usage?.output_tokens ?? 0 };
     if (response.stop_reason === 'refusal') return { content: null, tool_calls: [], refused: true, usage, raw: response.content };
     return {
@@ -112,4 +133,4 @@ function createBrain(client) {
     : { complete: scriptedBrain(), mode: 'scripted (no API key)' };
 }
 
-module.exports = { createBrain, toClaude, MODEL };
+module.exports = { createBrain, toClaude, MODEL, DEFAULT_MODEL, EFFORT, PRICING, priceFor };
