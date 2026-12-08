@@ -117,7 +117,7 @@ npm run export:samples # dataset sample and labelled test set as CSV (docs/submi
   - `data/eval/coach-results.json`, which the **Evaluation page** in the app reads to show a table and a chart
   - `docs/evidence/coach-eval.md`
   - `data/eval/coach-review.csv`, where the team confirms hallucinations by hand
-- The same 32 questions were also run on **Claude Sonnet 5.5 and Haiku 5.5**. Haiku matched Opus's accuracy at about 1/38 of the cost, but made one hand-confirmed hallucination. See [docs/evidence/model-comparison.md](docs/evidence/model-comparison.md).
+- The same 32 questions were also run on **Claude Sonnet 5.5 and Haiku 5.5**. Haiku was about 38× cheaper with the same tool accuracy. On hand review it made one hallucination and answered one off-topic question, while Opus and Sonnet made none. See [docs/evidence/model-comparison.md](docs/evidence/model-comparison.md).
 - Full method and analysis: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Deploy (AWS EC2)

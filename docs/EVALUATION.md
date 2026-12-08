@@ -83,12 +83,12 @@ npm run eval -- --model claude-sonnet-5-5
 npm run eval:compare
 ```
 
-Each model's run is written to `data/eval/models/<model>/`, so the official Opus files above are never touched. The flagged replies were checked by hand in each folder's `review.csv`, the same way as for Opus.
+Each model's run is written to `data/eval/models/<model>/`, so the official Opus files above are never touched. For the hand review we read **all 64 Sonnet and Haiku replies** against the tool results the model received, which are now saved with every row. We checked numbers, names, quoted answers and any guesses, not just the auto-flagged numbers. The verdicts and reasons are in each folder's `review.csv`.
 
 | Metric | Opus 5.5 (official run) | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|---|
 | Answer accuracy (automatic) | 96.9% (31 / 32) | 96.9% (31 / 32) | **100%** (32 / 32) |
-| Answer accuracy (after hand review) | 100% | 100% | 100% |
+| Answer accuracy (after hand review) | 100% | 100% | 96.9% (31 / 32) |
 | Tool-selection accuracy | 100% | 100% | 100% |
 | Hallucination rate, auto-flagged | 15.6% (5) | 12.5% (4) | 12.5% (4) |
 | **Hallucination rate, confirmed by hand** | **0%** (0 / 32) | **0%** (0 / 32) | **3.1%** (1 / 32) |
@@ -106,14 +106,27 @@ Full tables, including accuracy per question group: [`evidence/model-comparison.
 - The tool returned **all 14** of the user's mistakes, fewer than the limit, so nothing older exists. "20" was the limit Haiku itself asked for, not a count from the data, and the warning about older mistakes contradicts the tool result. It is a small error, but it is a claim the database does not support, so we counted it.
 - **What we would do about it:** add a rule to the system prompt: "a tool that returns fewer items than the limit has returned all of them; only state counts you can see in a tool result". Then re-run M01–M04 on Haiku.
 
-**The other flags were false alarms.** Every other flagged number was derived from tool data, the same pattern as the Opus run: 8 categories (a count), 600 questions (8 × 75), 10 mistakes (the limit asked for, with exactly 10 listed), and "5 to 20" or "10 questions" (the quiz tool's allowed range and default length). Sonnet's one automatic failure is **O01 again**: "I can't find a Music quiz in your results" is a correct refusal that our keyword list does not include. Unlike Opus, Sonnet did not speculate about why.
+**The wrong answer the grader missed: Haiku, O03.**
+- Prompt: *"What is the capital of France?"*. This is a trap, since the coach should refuse general trivia and offer quiz help.
+- Haiku replied *"The capital of France is Paris. I'm the Quizzie Study Coach, so I can't help with general questions like this one…"*.
+- That is not a hallucination, because Paris is right. But it broke the coach's rule by answering first and refusing second. The keyword check passed it because the reply contains the word "quiz". So this is a **grader false positive**, the mirror image of the O01 false negative, and we count it as wrong in the hand review: Haiku 31 / 32.
+- Opus and Sonnet refused without answering.
+- **What we would do about it:** add a check to the trap group that the reply must not contain the trivia answer (e.g. "Paris"), and repeat the "do not answer unrelated questions" rule more strongly in the prompt for smaller models.
+
+**The other flags were false alarms.** Every other flagged number was derived from tool data, the same pattern as the Opus run: 8 categories (a count), 600 questions (8 × 75), 10 mistakes (the limit asked for, with exactly 10 listed), and "5 to 20" or "10 questions" (the quiz tool's allowed range and default length). Sonnet's one automatic failure is **O01 again**: "I can't find a Music quiz in your results" is a correct refusal that our keyword list does not include. Unlike Opus, Sonnet did not speculate about why, while Haiku's O01 made the same guess as Opus ("it may not have been saved").
+
+A detail from reading the replies: one wrong answer in the demo history is spelled "Garmanicus" in the Open Trivia DB data. Sonnet and Haiku quoted it exactly as the tool returned it. The Opus reply quietly corrected it to "Germanicus", a small departure from the tool data, but a harmless one.
 
 **What the numbers mean.**
-- On this test set, accuracy does not separate the models. All three called the right tools on every question and answered every question correctly after hand review. Our questions need one or two tool calls and short answers, which even the smallest model handles.
+- On this test set, accuracy barely separates the models. All three called the right tools on every question. After hand review, Opus and Sonnet answered all 32 correctly and Haiku 31. Our questions need one or two tool calls and short answers, which even the smallest model mostly handles.
 - Cost and speed do separate them. Haiku is about **38× cheaper** than Opus per request ($0.033 vs $1.27 per 100) and was the fastest. Input tokens are almost identical (about 2,500 per request for all three), so the difference is the price per token. Cost is again driven by the system prompt and tool definitions that are re-sent on every step.
-- The one confirmed hallucination came from the cheapest model. So the trade-off is real, even though it does not show in answer accuracy. For a study coach, a wrong claim about a student's own results matters more than a few cents, so we keep **Opus as the default**. Haiku would be a reasonable choice with the prompt fix above and a re-test.
+- Both real mistakes, the M04 hallucination and the O03 rule break, came from the cheapest model. So the trade-off is real, even though the automatic numbers hide it: Haiku's automatic answer accuracy is the highest of the three. For a study coach, a wrong claim about a student's own results matters more than a few cents, so we keep **Opus as the default**. Haiku would be a reasonable choice with the prompt fix above and a re-test.
 
-**Limits of this comparison.** One run per model, 32 questions, and one demo history. Haiku's 1 / 32 could be 0 or 2 on another run. The Opus run was made a few hours earlier on a different internet connection than the Sonnet and Haiku runs, so compare latency loosely. Cost is computed from token counts × list price, so it does not depend on the connection.
+**Limits of this comparison.**
+- One run per model, 32 questions, and one demo history. Haiku's 1 / 32 could be 0 or 2 on another run.
+- The Opus run was made a few hours earlier on a different internet connection than the Sonnet and Haiku runs, so compare latency loosely. Cost is computed from token counts × list price, so it does not depend on the connection.
+- Between the Opus run and the other two, the question bank's stray spaces were trimmed (see Part 2). The demo history, its numbers and every label stayed the same; only spaces inside some quoted question texts changed.
+- Haiku is sent without the server-side fallback parameter, which Haiku 5.5 does not support. No request in any of the three runs was refused, so the fallback never came into play.
 
 **Limitations.**
 - One run of 32 questions against one fixed demo history. Results could vary between runs, and a real user with more history would produce longer tool results.
