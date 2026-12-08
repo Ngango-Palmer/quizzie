@@ -184,7 +184,8 @@ function barPath(x, y, w, y0) {
  * one group per metric, one coloured bar per model, the value written above each bar, and a legend.
  */
 function toSvg(models) {
-  const metrics = [['Answer accuracy', 'answerAccuracy'], ['Tool accuracy', 'toolSelectionAccuracy'], ['Auto-flag rate', 'autoHallucinationRate']];
+  const metrics = [['Answer accuracy', 'answerAccuracy'], ['Tool accuracy', 'toolSelectionAccuracy'], ['Auto-flag rate', 'autoHallucinationRate'],
+    ['Confirmed hallucinations', 'confirmedHallucinationRate']];
   const W = 720;
   const H = 420;
   const left = 56;
@@ -202,7 +203,7 @@ function toSvg(models) {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif">`,
     `<rect width="${W}" height="${H}" fill="#ffffff"/>`,
     `<text x="${W / 2}" y="26" text-anchor="middle" font-size="18" font-weight="bold" fill="#191919">Quizzie Study Coach: model comparison (${models[0].testSetSize} questions)</text>`,
-    `<text x="${W / 2}" y="46" text-anchor="middle" font-size="12" fill="#666666">Accuracy: higher is better. Auto-flag rate: lower is better (flags are then checked by hand).</text>`,
+    `<text x="${W / 2}" y="46" text-anchor="middle" font-size="12" fill="#666666">Accuracy: higher is better. Flags and hallucinations: lower is better (each flag is checked by hand).</text>`,
   ];
   models.forEach((m, j) => { // legend
     const lx = left + (j % 3) * 215;
@@ -219,6 +220,10 @@ function toSvg(models) {
     models.forEach((m, j) => {
       const v = m[key];
       const x = x0 + j * barW;
+      if (v === null) { // not checked by hand yet: no bar, just say so
+        out.push(`<text x="${r1(x + barW / 2)}" y="${r1(y(0) - 6)}" text-anchor="middle" font-size="12" fill="#666666">n/a</text>`);
+        return;
+      }
       // 2px gap between neighbouring bars; <title> shows a tooltip when hovered in a browser.
       if (v > 0) out.push(`<path d="${barPath(x + 1, y(v), barW - 2, y(0))}" fill="${color(j)}"><title>${xmlEsc(m.model)}: ${label} ${v}%</title></path>`);
       out.push(`<text x="${r1(x + barW / 2)}" y="${r1(y(v) - 6)}" text-anchor="middle" font-size="12" fill="#191919">${v}%</text>`);
