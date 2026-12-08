@@ -14,6 +14,7 @@
     "coverage": "c8 --all --reporter=text --reporter=html --include=src node --test \"tests/**/*.test.js\"",
     "eval": "node scripts/eval-coach.js",
     "eval:check": "node scripts/eval-coach.js --check-labels",
+    "eval:compare": "node scripts/compare-models.js",
     "load": "node scripts/loadtest.js",
     "export:samples": "node scripts/export-samples.js"
   },
