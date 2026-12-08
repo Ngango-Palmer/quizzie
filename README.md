@@ -13,7 +13,7 @@ ITEC 4020 A (Fall 2026), AI-Enhanced Client-Server Application project, team **P
 | Saad Jamal | Frontend: HTML/CSS/JS client, async calls, results and coach views |
 | Jean Paul Fares | Data and testing: database, seed script, test suite, evaluation |
 
-**Live (AWS EC2):** *add the URL after deployment* · **Evaluation page:** `/#/evaluation`
+**Live (AWS EC2):** https://16-52-83-13.sslip.io · **Evaluation page:** https://16-52-83-13.sslip.io/#/evaluation
 
 ## Built on the instructor's reference code
 
