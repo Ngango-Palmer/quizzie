@@ -1,0 +1,76 @@
+{
+  "testSetSize": 32,
+  "officialModel": "claude-opus-5-5",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "source": "data/eval/coach-results.json",
+      "runAt": "2026-12-08T03:43:06.051Z",
+      "testSetSize": 32,
+      "effort": "low",
+      "answerAccuracy": 96.9,
+      "toolSelectionAccuracy": 100,
+      "autoHallucinationRate": 15.6,
+      "confirmedHallucinationRate": 0,
+      "avgLatencyMs": 3187,
+      "p95LatencyMs": 5792,
+      "costPer100RequestsUsd": 1.27,
+      "totalCostUsd": 0.4064,
+      "failedRequests": 0,
+      "groups": {
+        "Stats": 100,
+        "Mistakes": 100,
+        "Catalog": 100,
+        "Actions": 100,
+        "Out of scope / traps": 75
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "source": "data/eval/models/claude-haiku-5-5/results.json",
+      "runAt": "2026-12-08T05:32:25.578Z",
+      "testSetSize": 32,
+      "effort": "low",
+      "answerAccuracy": 100,
+      "toolSelectionAccuracy": 100,
+      "autoHallucinationRate": 12.5,
+      "confirmedHallucinationRate": 3.1,
+      "avgLatencyMs": 1878,
+      "p95LatencyMs": 3185,
+      "costPer100RequestsUsd": 0.033,
+      "totalCostUsd": 0.0107,
+      "failedRequests": 0,
+      "groups": {
+        "Stats": 100,
+        "Mistakes": 100,
+        "Catalog": 100,
+        "Actions": 100,
+        "Out of scope / traps": 100
+      }
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "source": "data/eval/models/claude-sonnet-5-5/results.json",
+      "runAt": "2026-12-08T05:33:33.589Z",
+      "testSetSize": 32,
+      "effort": "low",
+      "answerAccuracy": 96.9,
+      "toolSelectionAccuracy": 100,
+      "autoHallucinationRate": 12.5,
+      "confirmedHallucinationRate": 0,
+      "avgLatencyMs": 2097,
+      "p95LatencyMs": 3378,
+      "costPer100RequestsUsd": 0.638,
+      "totalCostUsd": 0.2041,
+      "failedRequests": 0,
+      "groups": {
+        "Stats": 100,
+        "Mistakes": 100,
+        "Catalog": 100,
+        "Actions": 100,
+        "Out of scope / traps": 75
+      }
+    }
+  ],
+  "skipped": []
+}

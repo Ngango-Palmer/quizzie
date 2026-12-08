@@ -7,6 +7,17 @@
  *                        and writes data/eval/coach-results.json, data/eval/coach-review.csv
  *                        and docs/evidence/coach-eval.md. The in-app Evaluation page reads the JSON.
  *
+ * Options (with npm, put them after "--", e.g. npm run eval -- --model claude-haiku-5-5):
+ *   --model <id>     Evaluate another model (default: COACH_MODEL from .env, else claude-opus-5-5).
+ *                    A non-default model writes to data/eval/models/<id>/, never to the official files.
+ *   --only S01,S02   Run only these items (a partial run, written to a new temp folder).
+ *   --out <folder>   Write the three files into this folder instead.
+ *   --force          Overwrite a review CSV even if it already has hand verdicts.
+ *   Then compare the models with: npm run eval:compare
+ *
+ * If any request fails with an API error, the run exits with code 2 and does not replace results
+ * that are already there: it is saved next to them as *.failed.* files instead.
+ *
  * Metrics (from the assignment's metrics cheat-sheet):
  *   - Tool-selection accuracy: the reply used every expected tool (and correct arguments for actions)
  *   - Answer accuracy:         the reply matches the labelled expected answer
@@ -17,15 +28,29 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { parseArgs, outputPaths, safeReviewPath } = require('./lib/eval-io');
+
+const ROOT = path.join(__dirname, '..');
+
+// Read the command line and .env BEFORE loading the coach: src/ai/model.js reads COACH_MODEL once,
+// when it is first required, so the model must be chosen first. --model wins over .env.
+let args;
+try {
+  args = parseArgs(process.argv.slice(2));
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
+try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* optional */ }
+if (args.model) process.env.COACH_MODEL = args.model;
+
 const Anthropic = require('@anthropic-ai/sdk');
 const { openDatabase } = require('../src/db');
 const { createRepositories } = require('../src/repositories');
 const { createQuizService } = require('../src/services/quizService');
-const { createCoach, MODEL } = require('../src/ai/coach');
+const { createCoach, MODEL, PRICE_IN, PRICE_OUT } = require('../src/ai/coach');
+const { DEFAULT_MODEL, EFFORT } = require('../src/ai/model');
 const { seedDemoUser } = require('./demo-data');
-
-const ROOT = path.join(__dirname, '..');
-try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* optional */ }
 
 const testset = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/eval/coach-testset.json'), 'utf8'));
 
@@ -135,14 +160,32 @@ function checkLabels(ctx) {
 // ---------- run ----------
 async function main() {
   const ctx = buildContext();
-  if (process.argv.includes('--check-labels')) {
+  if (args.checkLabels) {
     process.exit(checkLabels(ctx) ? 0 : 1);
   }
+  console.log(`Model: ${MODEL} (effort ${EFFORT})`);
+
+  // --only runs a subset of the test set (a partial run). Reject ids that don't exist.
+  const partial = Boolean(args.only);
+  const unknownIds = (args.only ?? []).filter((id) => !testset.items.some((it) => it.id === id));
+  if (unknownIds.length) {
+    console.error(`Unknown test item id(s): ${unknownIds.join(', ')}`);
+    process.exit(1);
+  }
+  const items = partial ? testset.items.filter((it) => args.only.includes(it.id)) : testset.items;
+
   if (!process.env.ANTHROPIC_API_KEY) {
     console.error('ANTHROPIC_API_KEY is not set. Put it in .env (never commit it) and re-run.');
     process.exit(1);
   }
   if (!checkLabels(ctx)) throw new Error('Test-set labels do not match the demo data.');
+
+  // Decide where this run is saved (only a full run of the default model replaces the official files).
+  const paths = outputPaths({ model: MODEL, defaultModel: DEFAULT_MODEL, out: args.out, partial, root: ROOT });
+  const rel = (p) => (p.startsWith(ROOT) ? path.relative(ROOT, p) : p);
+  console.log(paths.official
+    ? 'Official run: results replace data/eval/coach-results.json and docs/evidence/coach-eval.md (unless a request fails).'
+    : `Results go to ${rel(path.dirname(paths.resultsJson))} (the official files are not touched).`);
 
   // Wrap the real client so we can record the tool results the model saw (for hallucination checks).
   const SDK = Anthropic.default || Anthropic;
@@ -166,12 +209,15 @@ async function main() {
   const coach = createCoach({ client: recordingClient, repos: ctx.repos, quizService });
 
   const rows = [];
-  for (const item of testset.items) {
+  for (const item of items) {
     lastToolResults = [];
     let run;
+    let error = null;
     try {
       run = await coach.ask(ctx.userId, item.prompt);
     } catch (err) {
+      // Keep going so one failure doesn't lose the whole run, but remember it (reported loudly at the end).
+      error = err.message;
       run = { reply: `ERROR: ${err.message}`, toolCalls: [], pendingApproval: null, latencyMs: 0, usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 } };
     }
     run.toolResults = [...new Set(lastToolResults)];
@@ -184,8 +230,10 @@ async function main() {
       reply: run.reply, toolOk: g.toolOk, answerOk: g.answerOk,
       hallucinationFlags: flags, latencyMs: run.latencyMs,
       inputTokens: run.usage.inputTokens, outputTokens: run.usage.outputTokens, costUsd: run.usage.costUsd,
+      toolResults: run.toolResults, // what the server sent the model, so a flag can be checked by hand later
+      error,
     });
-    console.log(`${g.answerOk ? '✔' : '✖'} ${item.id} tools:${g.toolOk ? 'ok' : 'MISS'} ${flags.length ? '⚠ ' + flags.join('; ') : ''} (${run.latencyMs} ms)`);
+    console.log(`${g.answerOk ? '✔' : '✖'} ${item.id} tools:${g.toolOk ? 'ok' : 'MISS'} ${flags.length ? '⚠ ' + flags.join('; ') : ''} (${run.latencyMs} ms)${error ? ` API ERROR: ${error}` : ''}`);
   }
 
   // ---------- metrics ----------
@@ -206,6 +254,9 @@ async function main() {
   const results = {
     runAt: new Date().toISOString(),
     model: MODEL,
+    effort: EFFORT,
+    pricing: { inputPerMTok: PRICE_IN, outputPerMTok: PRICE_OUT },
+    partial,
     testSetSize: n,
     summary: {
       answerAccuracy: pct(rows.filter((r) => r.answerOk).length),
@@ -221,18 +272,31 @@ async function main() {
     items: rows,
   };
 
-  fs.mkdirSync(path.join(ROOT, 'data/eval'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'data/eval/coach-results.json'), JSON.stringify(results, null, 2));
+  // ---------- save ----------
+  // An API error is not a wrong answer by the model, so a run with errors is not a valid measurement.
+  // It must not replace results that are already there (e.g. the official ones the report uses),
+  // so it is saved next to them instead: coach-results.json -> coach-results.failed.json, and so on.
+  const failed = rows.filter((r) => r.error);
+  const keepOld = failed.length > 0 && fs.existsSync(paths.resultsJson);
+  const failedName = (p) => p.replace(/(\.\w+)$/, '.failed$1');
+  const resultsJson = keepOld ? failedName(paths.resultsJson) : paths.resultsJson;
+  const evalMd = keepOld ? failedName(paths.evalMd) : paths.evalMd;
+  // Never overwrite a teammate's hand review either (unless --force): see safeReviewPath().
+  // Nobody hand-reviews a failed run, so its sheet simply goes next to the other .failed files.
+  const reviewCsv = keepOld ? failedName(paths.reviewCsv) : safeReviewPath(paths.reviewCsv, args.force);
+
+  fs.mkdirSync(path.dirname(resultsJson), { recursive: true });
+  fs.writeFileSync(resultsJson, JSON.stringify(results, null, 2));
 
   const csvEsc = (s) => `"${String(s).replace(/"/g, '""')}"`;
   const csv = ['id,group,prompt,reply,auto_answer_ok,auto_hallucination_flags,manual_hallucination(yes/no),notes',
     ...rows.map((r) => [r.id, r.group, r.prompt, r.reply, r.answerOk, r.hallucinationFlags.join('; '), '', ''].map(csvEsc).join(','))];
-  fs.writeFileSync(path.join(ROOT, 'data/eval/coach-review.csv'), `${csv.join('\n')}\n`);
+  fs.writeFileSync(reviewCsv, `${csv.join('\n')}\n`);
 
   const s = results.summary;
   const md = [
     `# Coach evaluation (${results.runAt})`, '',
-    `Model: \`${results.model}\` · Test set: ${n} labelled questions · Demo user: scripts/demo-data.js`, '',
+    `Model: \`${results.model}\` (effort ${EFFORT}) · Test set: ${n} labelled questions${partial ? ' (partial run)' : ''} · Demo user: scripts/demo-data.js`, '',
     '| Metric | Value |', '|---|---|',
     `| Answer accuracy | ${s.answerAccuracy}% |`,
     `| Tool-selection accuracy | ${s.toolSelectionAccuracy}% |`,
@@ -245,10 +309,23 @@ async function main() {
     ...rows.filter((r) => !r.answerOk || !r.toolOk || r.hallucinationFlags.length)
       .map((r) => `- **${r.id}** "${r.prompt}" → ${r.reply.replace(/\n/g, ' ')} _(tools: ${r.toolsCalled.join(', ') || 'none'}; ${r.hallucinationFlags.join('; ') || 'no flags'})_`),
   ].join('\n');
-  fs.mkdirSync(path.join(ROOT, 'docs/evidence'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'docs/evidence/coach-eval.md'), `${md}\n`);
+  fs.mkdirSync(path.dirname(evalMd), { recursive: true });
+  fs.writeFileSync(evalMd, `${md}\n`);
 
   console.log(`\nAnswer accuracy ${s.answerAccuracy}% · tool accuracy ${s.toolSelectionAccuracy}% · hallucination ${s.hallucinationRate}% · avg ${s.avgLatencyMs} ms · $${s.costPer100RequestsUsd}/100 requests`);
+  console.log(`Wrote ${rel(resultsJson)}, ${rel(reviewCsv)} and ${rel(evalMd)}`);
+
+  // The numbers above can't be trusted if a request failed, so say so loudly.
+  if (failed.length) {
+    console.error(`\n⚠⚠ WARNING: ${failed.length} of ${n} requests FAILED with an API error: ${failed.map((r) => r.id).join(', ')}`);
+    console.error('   Those rows count as wrong answers with 0 ms and $0, so these results are NOT valid. Fix the cause and run again.');
+    if (keepOld) console.error(`   The earlier results in ${rel(paths.resultsJson)} etc. were left alone; this run is only in the *.failed.* files.`);
+    process.exitCode = 2;
+  } else if (reviewCsv !== paths.reviewCsv) {
+    // Clean run, but the old review sheet already has hand verdicts (for the previous run's replies).
+    console.warn(`⚠ ${rel(paths.reviewCsv)} already has hand verdicts, so it was left alone. The new review sheet is ${rel(reviewCsv)}.`);
+    console.warn(`   Fill in its manual column, then rename it to ${path.basename(paths.reviewCsv)} so npm run eval:compare counts it.`);
+  }
   ctx.db.close();
 }
 

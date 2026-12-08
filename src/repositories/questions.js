@@ -12,6 +12,10 @@ function questionRepository(db) {
     INSERT OR IGNORE INTO questions
       (category, difficulty, type, question, correct_answer, incorrect_answers, explanation)
     VALUES (@category, @difficulty, @type, @question, @correct_answer, @incorrect_answers, @explanation)`);
+  const allText = db.prepare('SELECT id, question, correct_answer, incorrect_answers FROM questions');
+  // OR IGNORE: if the cleaned text already exists as another row, leave this row as it is.
+  const updateText = db.prepare(
+    'UPDATE OR IGNORE questions SET question = ?, correct_answer = ?, incorrect_answers = ? WHERE id = ?');
 
   return {
     /** [{ name, easy, medium, hard, total }] */
@@ -48,6 +52,24 @@ function questionRepository(db) {
           incorrect_answers: JSON.stringify(q.incorrect_answers),
           explanation: q.explanation ?? null,
         }).changes;
+      }
+      return n;
+    }),
+    /**
+     * Clean rows saved by an older copy of data/questions.json: trim the text and apply any
+     * hand-corrected question texts ({ oldText: newText }) IN PLACE. The ids stay the same, so
+     * quiz history that points at these questions still works, and the next insertMany finds
+     * the cleaned questions already there instead of adding second copies. Returns rows changed.
+     */
+    tidyStoredText: db.transaction((renamed = {}) => {
+      let n = 0;
+      for (const row of allText.all()) {
+        const trimmed = row.question.trim();
+        const question = renamed[trimmed] ?? trimmed;
+        const correct = row.correct_answer.trim();
+        const incorrect = JSON.stringify(JSON.parse(row.incorrect_answers).map((a) => a.trim()));
+        if (question === row.question && correct === row.correct_answer && incorrect === row.incorrect_answers) continue;
+        n += updateText.run(question, correct, incorrect, row.id).changes;
       }
       return n;
     }),

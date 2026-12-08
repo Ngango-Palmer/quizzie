@@ -34,7 +34,7 @@ The coach extends Dr. Amran's **Lecture 10 Demo 2 agent** (the quiz-system agent
 | AWS compute | EC2 virtual machine (Ubuntu 24.04, free tier), with Caddy for HTTPS |
 | AI model | Anthropic Claude API (`claude-opus-5-5`), using our own API key |
 | Feature type | Agent with tools (study coach) |
-| Metrics | Answer accuracy, tool-selection accuracy, hallucination rate, latency and cost |
+| Metrics | Answer accuracy, tool-selection accuracy, hallucination rate, latency and cost, compared across three Claude models (Opus, Sonnet, Haiku 5.5) |
 
 ## Architecture
 
@@ -99,11 +99,15 @@ npm start                     # http://localhost:3000
 ## Tests and evaluation
 
 ```bash
-npm test            # 22 tests: 13 API cases + 9 coach cases (fake AI client, no API cost)
-npm run coverage    # line coverage of src/
-npm run load        # 50 concurrent users for 15 s; writes docs/evidence/load-test.txt
-npm run eval:check  # checks the labelled test set against the demo history (no API calls)
-npm run eval        # runs the 32 labelled questions through the real coach (needs a key; a few cents)
+npm test               # 68 tests: 13 API, 9 coach, 20 data layer, 16 data validation, 10 eval tooling (no API cost)
+npm run coverage       # line coverage of src/
+npm run load           # 50 concurrent users for 15 s; writes docs/evidence/load-test.txt
+npm run validate:data  # checks data/questions.json and the test set against their JSON Schemas (Ajv)
+npm run eval:check     # checks the labelled test set against the demo history (no API calls)
+npm run eval           # runs the 32 labelled questions through the real coach (needs a key; a few cents)
+npm run eval -- --model claude-haiku-5-5   # same questions on another model; written to data/eval/models/<model>/
+npm run eval:compare   # comparison table + chart of every model run (docs/evidence/model-comparison.*)
+npm run export:samples # dataset sample and labelled test set as CSV (docs/submission/)
 ```
 
 **How the coach is evaluated:**
@@ -113,6 +117,7 @@ npm run eval        # runs the 32 labelled questions through the real coach (nee
   - `data/eval/coach-results.json`, which the **Evaluation page** in the app reads to show a table and a chart
   - `docs/evidence/coach-eval.md`
   - `data/eval/coach-review.csv`, where the team confirms hallucinations by hand
+- The same 32 questions were also run on **Claude Sonnet 5.5 and Haiku 5.5**. Haiku was about 38× cheaper with the same tool accuracy. On hand review it made one hallucination and answered one off-topic question, while Opus and Sonnet made none. See [docs/evidence/model-comparison.md](docs/evidence/model-comparison.md).
 - Full method and analysis: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Deploy (AWS EC2)
@@ -130,7 +135,11 @@ See [docs/AWS-DEPLOY.md](docs/AWS-DEPLOY.md). In short: set the billing alarm, l
 | XSS | The client uses `textContent` only. A strict Content-Security-Policy allows same-origin scripts only |
 | Cheating | Answers never reach the browser before submission. Time limit and single submit are enforced on the server |
 | The AI reading other users' data | Tools take no user ID. The server always passes the logged-in user's ID itself |
+| Bad data from outside | Every question is checked against a JSON Schema (Ajv) before the seed script inserts it; invalid records are rejected and reported |
 
 ## Data source
 
 Questions come from the [Open Trivia Database](https://opentdb.com) (CC BY-SA 4.0): 8 categories × 3 difficulties × 25 questions, stored in `data/questions.json`.
+- Each record must match [`data/schema/question.schema.json`](data/schema/question.schema.json) (JSON Schema draft 2020-12, Lecture 4). `src/dataValidation.js` checks it with Ajv.
+- The first check found 32 records with stray spaces (for example `" Hola"`) and one truncated question. They were cleaned, and the seed script fixes rows already stored in an existing database in place, so re-seeding never duplicates questions.
+- A 48-question sample and the labelled test set are exported as CSV in [`docs/submission/`](docs/submission/).

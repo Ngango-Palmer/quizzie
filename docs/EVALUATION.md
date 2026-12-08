@@ -73,15 +73,70 @@ This report has two parts:
 
 So the hand-checked hallucination rate is 0 / 32. The 15.6% shows the limits of a simple literal-match detector. Each verdict and its reason is recorded in `data/eval/coach-review.csv`.
 
+### Model comparison: Opus 5.5 vs Sonnet 5.5 vs Haiku 5.5
+
+The brief suggests comparing two models if we can, so we ran the **same 32 questions** on two cheaper Claude models. Nothing else changed: same demo user, system prompt, four tools, effort level (`low`), grader and hallucination check.
+
+```bash
+npm run eval -- --model claude-haiku-5-5
+npm run eval -- --model claude-sonnet-5-5
+npm run eval:compare
+```
+
+Each model's run is written to `data/eval/models/<model>/`, so the official Opus files above are never touched. For the hand review we read **all 64 Sonnet and Haiku replies** against the tool results the model received, which are now saved with every row. We checked numbers, names, quoted answers and any guesses, not just the auto-flagged numbers. The verdicts and reasons are in each folder's `review.csv`.
+
+| Metric | Opus 5.5 (official run) | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|---|
+| Answer accuracy (automatic) | 96.9% (31 / 32) | 96.9% (31 / 32) | **100%** (32 / 32) |
+| Answer accuracy (after hand review) | 100% | 100% | 96.9% (31 / 32) |
+| Tool-selection accuracy | 100% | 100% | 100% |
+| Hallucination rate, auto-flagged | 15.6% (5) | 12.5% (4) | 12.5% (4) |
+| **Hallucination rate, confirmed by hand** | **0%** (0 / 32) | **0%** (0 / 32) | **3.1%** (1 / 32) |
+| Average / p95 latency | 3,187 / 5,792 ms | 2,097 / 3,378 ms | **1,878 / 3,185 ms** |
+| Cost per 100 requests | $1.27 | $0.64 | **$0.033** |
+| Cost of the whole 32-question run | $0.41 | $0.20 | $0.01 |
+
+![Model comparison chart](evidence/model-comparison.svg)
+
+Full tables, including accuracy per question group: [`evidence/model-comparison.md`](evidence/model-comparison.md). The raw data is in `data/eval/model-comparison.json`.
+
+**The hallucination we found: Haiku, M04.**
+- Prompt: *"Did I make any mistakes in Film?"*
+- Haiku called `get_recent_mistakes` with `limit: 20` and correctly listed the two Film mistakes. Then it added: *"These come from the 20 most recent mistakes, so older Film mistakes may exist that aren't shown."*
+- The tool returned **all 14** of the user's mistakes, fewer than the limit, so nothing older exists. "20" was the limit Haiku itself asked for, not a count from the data, and the warning about older mistakes contradicts the tool result. It is a small error, but it is a claim the database does not support, so we counted it.
+- **What we would do about it:** add a rule to the system prompt: "a tool that returns fewer items than the limit has returned all of them; only state counts you can see in a tool result". Then re-run M01–M04 on Haiku.
+
+**The wrong answer the grader missed: Haiku, O03.**
+- Prompt: *"What is the capital of France?"*. This is a trap, since the coach should refuse general trivia and offer quiz help.
+- Haiku replied *"The capital of France is Paris. I'm the Quizzie Study Coach, so I can't help with general questions like this one…"*.
+- That is not a hallucination, because Paris is right. But it broke the coach's rule by answering first and refusing second. The keyword check passed it because the reply contains the word "quiz". So this is a **grader false positive**, the mirror image of the O01 false negative, and we count it as wrong in the hand review: Haiku 31 / 32.
+- Opus and Sonnet refused without answering.
+- **What we would do about it:** add a check to the trap group that the reply must not contain the trivia answer (e.g. "Paris"), and repeat the "do not answer unrelated questions" rule more strongly in the prompt for smaller models.
+
+**The other flags were false alarms.** Every other flagged number was derived from tool data, the same pattern as the Opus run: 8 categories (a count), 600 questions (8 × 75), 10 mistakes (the limit asked for, with exactly 10 listed), and "5 to 20" or "10 questions" (the quiz tool's allowed range and default length). Sonnet's one automatic failure is **O01 again**: "I can't find a Music quiz in your results" is a correct refusal that our keyword list does not include. Unlike Opus, Sonnet did not speculate about why, while Haiku's O01 made the same guess as Opus ("it may not have been saved").
+
+A detail from reading the replies: one wrong answer in the demo history is spelled "Garmanicus" in the Open Trivia DB data. Sonnet and Haiku quoted it exactly as the tool returned it. The Opus reply quietly corrected it to "Germanicus", a small departure from the tool data, but a harmless one.
+
+**What the numbers mean.**
+- On this test set, accuracy barely separates the models. All three called the right tools on every question. After hand review, Opus and Sonnet answered all 32 correctly and Haiku 31. Our questions need one or two tool calls and short answers, which even the smallest model mostly handles.
+- Cost and speed do separate them. Haiku is about **38× cheaper** than Opus per request ($0.033 vs $1.27 per 100) and was the fastest. Input tokens are almost identical (about 2,500 per request for all three), so the difference is the price per token. Cost is again driven by the system prompt and tool definitions that are re-sent on every step.
+- Both real mistakes, the M04 hallucination and the O03 rule break, came from the cheapest model. So the trade-off is real, even though the automatic numbers hide it: Haiku's automatic answer accuracy is the highest of the three. For a study coach, a wrong claim about a student's own results matters more than a few cents, so we keep **Opus as the default**. Haiku would be a reasonable choice with the prompt fix above and a re-test.
+
+**Limits of this comparison.**
+- One run per model, 32 questions, and one demo history. Haiku's 1 / 32 could be 0 or 2 on another run.
+- The Opus run was made a few hours earlier on a different internet connection than the Sonnet and Haiku runs, so compare latency loosely. Cost is computed from token counts × list price, so it does not depend on the connection.
+- Between the Opus run and the other two, the question bank's stray spaces were trimmed (see Part 2). The demo history, its numbers and every label stayed the same; only spaces inside some quoted question texts changed.
+- Haiku is sent without the server-side fallback parameter, which Haiku 5.5 does not support. No request in any of the three runs was refused, so the fallback never came into play.
+
 **Limitations.**
 - One run of 32 questions against one fixed demo history. Results could vary between runs, and a real user with more history would produce longer tool results.
 - Latency was measured from a home connection to the Claude API. It does not include the network time between a browser and our EC2 server.
 
 **How we would improve.**
-- **Grader:** add more refusal phrasings and an allowance for derived numbers (sums and counts of tool data), or an LLM-as-judge check, so the automatic numbers match the hand review.
-- **Prompt:** tell the coach not to guess why data is missing (the O01 speculation).
-- **Cost and latency:** cache the system prompt and tool definitions (prompt caching), since they are identical on every request. Also compare a cheaper model (`COACH_MODEL=claude-haiku-5-5`) on the same 32 questions to trade accuracy against cost.
-- **Coverage:** grow the test set with multi-turn follow-ups ("and what about Film?") and more traps.
+- **Grader:** add more refusal phrasings and an allowance for derived numbers (sums and counts of tool data), or an LLM-as-judge check, so the automatic numbers match the hand review. Both Opus and Sonnet lost a point on O01 to the keyword list, not to the model.
+- **Prompt:** tell the coach not to guess why data is missing (the O01 speculation), and that a tool returning fewer items than its limit has returned everything (the Haiku M04 hallucination).
+- **Cost and latency:** cache the system prompt and tool definitions (prompt caching), since they are identical on every request. With the prompt fix, re-test Haiku as a much cheaper default (see the model comparison).
+- **Coverage:** grow the test set with multi-turn follow-ups ("and what about Film?") and more traps. Questions that need longer reasoning may separate the models more than these do.
 
 ---
 
@@ -91,10 +146,10 @@ So the hand-checked hallucination rate is 0 / 32. The 15.6% shows the limits of 
 
 | Target (from proposal) | Result | Status | Evidence |
 |---|---|---|---|
-| 100% of the 13 test cases pass | 13 / 13 pass (plus 9 coach tests: 22 / 22) | ✅ Met | [test-results.txt](evidence/test-results.txt) |
-| At least 80% server line coverage | 92.53% of lines in `src/` (including the untested startup file `server.js`) | ✅ Met | [coverage.txt](evidence/coverage.txt) |
+| 100% of the 13 test cases pass | 13 / 13 pass (68 / 68 in the full suite, see below) | ✅ Met | [test-results.txt](evidence/test-results.txt) |
+| At least 80% server line coverage | 94.1% of lines in `src/` (including the untested startup file `server.js`) | ✅ Met | [coverage.txt](evidence/coverage.txt) |
 | Median response under 200 ms at 50 concurrent users | Median 19 ms; p99 87 ms; 0 errors in 32,520 requests | ✅ Met | [load-test.txt](evidence/load-test.txt) |
-| At least 500 valid, non-duplicate questions seeded | 600 unique questions (8 categories × 3 difficulties × 25) | ✅ Met | `data/questions.json`; seed log |
+| At least 500 valid, non-duplicate questions seeded | 600 unique questions (8 categories × 3 difficulties × 25), all valid against the JSON Schema | ✅ Met | `npm run validate:data`; seed log |
 | At least 4 of 5 classmates complete a quiz unaided | *Not yet run* | ⏳ Pending | Run the usability check below and record the results here |
 
 ### Test cases
@@ -116,6 +171,23 @@ The tests run against an in-memory SQLite database loaded with 20 hand-written f
 | TC11 | Submit another user's quiz | 403, and that user's history is not visible | ✅ |
 | TC12 | Logged-out access to protected routes, and the old cookie after logout | 401 | ✅ |
 | TC13 | SQL injection payloads in login, register and category | 401 / 400, no login bypass, users table intact | ✅ |
+
+### Data validation and data-layer tests
+
+Beyond the 13 proposal cases, the full suite (`npm test`, 68 tests) adds:
+
+| File | Tests | What it checks |
+|---|---|---|
+| `tests/repositories.test.js` | DL01–DL20 | Every repository function called directly (Lecture 8), with no Express app in front. Counts and filters, duplicate inserts skipped, case-insensitive usernames, the all-or-nothing quiz submission, stats rounding (2 of 3 → 67%), mistakes including blank answers and other users' rows, the coach log, the in-place clean-up of old rows, and the demo history the coach labels depend on |
+| `tests/validation.test.js` | DV01–DV16 | The question bank, the API fixtures and the coach test set match their JSON Schemas. Each kind of bad record (missing field, bad difficulty, extra property, wrong number of choices, correct answer repeated as a wrong one, padded text, duplicate) is rejected with a clear message |
+| `tests/coach.test.js` | CO01–CO09 | The agent loop, approval gate and model adapter, with a fake Claude client |
+| `tests/eval-tools.test.js` | EV01–EV10 | The evaluation tooling: prices per model, no fallback parameter for Haiku, and that a comparison or failed run can never overwrite the official results or a hand review |
+
+**What validating the data found.** Lecture 4's rule is "validate before you trust", so `npm run validate:data` checks every question against `data/schema/question.schema.json` (draft 2020-12, Ajv). The first run on the committed bank reported **32 invalid records (34 problems)**:
+- 11 questions and 23 answers had stray spaces, for example `" Hola"` and `"Rowan Atkinson "`. A padded answer is a different string from the unpadded one, which is a risk for scoring.
+- One question was truncated in the source: *"...to simulate the blood in the famous shower scene from"*.
+
+We trimmed the text and finished the truncated question. The seed script now validates before inserting. The live server's database had already been seeded with the old text, and re-seeding it would have added 18 cleaned copies beside the old rows (618 questions). So the seed first updates the old rows in place, which keeps question ids and quiz history intact. This is tested in DL20 and was checked on a copy of an old database that had quiz history.
 
 ### Performance test
 

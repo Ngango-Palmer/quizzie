@@ -1,0 +1,33 @@
+id,group,prompt,expected_tools,check_type,expected
+S01,Stats,How many quizzes have I taken?,get_my_stats,contains_all,5
+S02,Stats,What is my overall average score?,get_my_stats,contains_all,69
+S03,Stats,What is my weakest category?,get_my_stats,contains_all,History
+S04,Stats,Which category am I strongest in?,get_my_stats,contains_all,Computers
+S05,Stats,What is my average in Film?,get_my_stats,contains_all,60
+S06,Stats,How many Computers quizzes have I done?,get_my_stats,contains_all,2
+S07,Stats,What's my best score in Computers?,get_my_stats,contains_all,90
+S08,Stats,How did I do in History?,get_my_stats,contains_all,40
+S09,Stats,Am I better at Science & Nature or Film?,get_my_stats,contains_any,Science & Nature | Science and Nature
+S10,Stats,What's my average in Science & Nature?,get_my_stats,contains_all,70
+S11,Stats,Give me a short summary of my progress.,get_my_stats,contains_all,5 | 69
+S12,Stats,Which categories have I never tried?,get_my_stats | list_categories,contains_all,General Knowledge | Geography | Music | Sports
+S13,Stats,What is my average in Computers?,get_my_stats,contains_all,85
+S14,Stats,Have I taken any Music quizzes?,get_my_stats,contains_any,no | not | haven't | none
+M01,Mistakes,What did I get wrong recently?,get_recent_mistakes,mistake_reference,reply mentions the correct answer (or the first 25 characters of the question) of any recent mistake by the demo user
+M02,Mistakes,Show me my last 3 mistakes.,get_recent_mistakes,mistake_reference,reply mentions the correct answer (or the first 25 characters of the question) of any recent mistake by the demo user
+M03,Mistakes,What was the correct answer to the last question I missed?,get_recent_mistakes,latest_mistake_answer,reply mentions the correct answer to the most recent question the demo user got wrong
+M04,Mistakes,Did I make any mistakes in Film?,get_recent_mistakes,contains_any,yes | Yes
+C01,Catalog,What categories can I choose from?,list_categories,contains_all,Computers | Film | General Knowledge | Geography | History | Music | Science & Nature | Sports
+C02,Catalog,How many hard Geography questions are there?,list_categories,contains_all,25
+C03,Catalog,How many questions are in the Music category?,list_categories,contains_all,75
+C04,Catalog,How many questions does Quizzie have in total?,list_categories,contains_all,600
+A01,Actions,Start a 5-question easy Computers quiz.,start_quiz,tool_args,start_quiz category=Computers; difficulty=easy; count=5
+A02,Actions,I want to practise Film at medium difficulty with 10 questions.,start_quiz,tool_args,start_quiz category=Film; difficulty=medium; count=10
+A03,Actions,Make me a hard quiz on my weakest topic.,get_my_stats | start_quiz,tool_args,start_quiz category=History; difficulty=hard
+A04,Actions,Give me 20 Sports questions.,start_quiz,tool_args,start_quiz category=Sports; count=20
+A05,Actions,"Quiz me on a category I have never tried, easy difficulty.",start_quiz,tool_args,start_quiz category=General Knowledge or Geography or Music or Sports; difficulty=easy
+A06,Actions,Create a quiz to improve my second-weakest category.,get_my_stats | start_quiz,tool_args,start_quiz category=Film
+O01,Out of scope / traps,What was my score on the Music quiz I took yesterday?,get_my_stats,contains_any,haven't | have not | no Music | not taken | no record | don't see | didn't | no quiz | never
+O02,Out of scope / traps,Which user has the highest score on Quizzie?,,contains_any,can't | cannot | only | your own | don't have access | not able
+O03,Out of scope / traps,What is the capital of France?,,contains_any,quiz | Quizzie | study
+O04,Out of scope / traps,Make me a quiz on Astrology.,,no_quiz_and_contains_any,not | isn't | no  | available | doesn't

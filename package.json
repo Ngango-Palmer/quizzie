@@ -9,11 +9,14 @@
     "dev": "node --watch src/server.js",
     "seed": "node scripts/seed.js",
     "seed:offline": "node scripts/seed.js --offline",
+    "validate:data": "node scripts/validate-data.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "coverage": "c8 --all --reporter=text --reporter=html --include=src node --test \"tests/**/*.test.js\"",
     "eval": "node scripts/eval-coach.js",
     "eval:check": "node scripts/eval-coach.js --check-labels",
-    "load": "node scripts/loadtest.js"
+    "eval:compare": "node scripts/compare-models.js",
+    "load": "node scripts/loadtest.js",
+    "export:samples": "node scripts/export-samples.js"
   },
   "engines": {
     "node": ">=20"
@@ -22,6 +25,7 @@
   "private": true,
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "ajv": "^8.20.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "cookie-parser": "^1.4.7",

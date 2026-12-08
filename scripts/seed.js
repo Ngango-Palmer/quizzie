@@ -6,10 +6,15 @@
  *   npm run seed:offline   Load the committed data/questions.json only (no network)
  *
  * Open Trivia DB allows one request every 5 seconds per IP, so a full online seed takes ~2-3 minutes.
+ *
+ * Every question is trimmed and checked against data/schema/question.schema.json first
+ * (src/dataValidation.js); only valid questions are saved and inserted.
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { openDatabase, insertQuestions } = require('../src/db');
+const { openDatabase } = require('../src/db');
+const { createRepositories } = require('../src/repositories');
+const { normalizeQuestion, validateQuestions } = require('../src/dataValidation');
 
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* optional */ }
 
@@ -28,6 +33,13 @@ const CATEGORIES = {
   23: 'History',
 };
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
+
+// Questions we corrected by hand during the data clean-up (old text, already trimmed -> new text).
+// tidyStoredText() uses this to fix a database seeded from the old file in place.
+const RENAMED_QUESTIONS = {
+  "In Alfred Hitchcock's film 'Psycho' it is said he used chocolate syrup to simulate the blood in the famous shower scene from":
+    "In Alfred Hitchcock's film 'Psycho' it is said he used chocolate syrup to simulate the blood in the famous shower scene.",
+};
 const PER_REQUEST = 25;
 const DELAY_MS = 5500;
 
@@ -82,11 +94,23 @@ function dedupe(questions) {
   });
 }
 
+/**
+ * Validate before we trust (Lecture 4): check every question against the JSON Schema,
+ * report the rejected ones and return only the valid ones.
+ */
+function keepValid(questions) {
+  const { valid, invalid, summary } = validateQuestions(questions);
+  console.log(`Validated ${summary.total} questions: ${summary.valid} valid, ${summary.invalid} rejected`);
+  for (const bad of invalid.slice(0, 10)) console.log(`  #${bad.index} ${bad.problems.join('; ')}`);
+  if (invalid.length > 10) console.log(`  ... and ${invalid.length - 10} more (run npm run validate:data for the full list)`);
+  return valid;
+}
+
 async function main() {
   const offline = process.argv.includes('--offline');
   let questions;
   if (offline) {
-    questions = JSON.parse(fs.readFileSync(EXPORT_FILE, 'utf8'));
+    questions = JSON.parse(fs.readFileSync(EXPORT_FILE, 'utf8')).map(normalizeQuestion);
     console.log(`Loaded ${questions.length} questions from ${path.relative(process.cwd(), EXPORT_FILE)}`);
   } else {
     let existing = [];
@@ -94,18 +118,36 @@ async function main() {
     const downloaded = await downloadAll();
     // Keep any team-written explanations already in the export file.
     const explanations = new Map(existing.filter((q) => q.explanation).map((q) => [`${q.question}|${q.correct_answer}`, q.explanation]));
-    questions = dedupe([...existing, ...downloaded]).map((q) => ({
+    // Trim before de-duplicating, so " Hola" from the API and "Hola" in our file count as the same question.
+    questions = dedupe([...existing, ...downloaded].map(normalizeQuestion)).map((q) => ({
       ...q,
       explanation: explanations.get(`${q.question}|${q.correct_answer}`) ?? q.explanation ?? null,
     }));
+  }
+
+  questions = keepValid(questions);
+
+  if (!offline) {
+    // Only validated questions are written to the export file.
     fs.writeFileSync(EXPORT_FILE, JSON.stringify(questions, null, 2));
     console.log(`Saved ${questions.length} unique questions to ${path.relative(process.cwd(), EXPORT_FILE)}`);
   }
 
   const db = openDatabase(DB_FILE);
-  const inserted = insertQuestions(db, dedupe(questions));
-  const { n } = db.prepare('SELECT COUNT(*) AS n FROM questions').get();
+  const repos = createRepositories(db);
+  // INSERT OR IGNORE matches on the exact (question, correct_answer) text. A database seeded from an
+  // older copy of the file (before we trimmed the whitespace) is cleaned in place first, so the
+  // insert below finds those questions instead of adding second copies.
+  const tidied = repos.questions.tidyStoredText(RENAMED_QUESTIONS);
+  if (tidied) console.log(`Cleaned ${tidied} questions saved from an older version of the file.`);
+  const inserted = repos.questions.insertMany(questions);
+  const n = repos.questions.count();
   console.log(`Inserted ${inserted} new questions. Database now holds ${n}.`);
+  // Safety net: only warn (exit code stays 0) so a deploy is not aborted.
+  if (n > questions.length) {
+    console.warn(`Warning: the database has ${n - questions.length} more questions than the file. ` +
+      'Rows from an older version of data/questions.json are still in it: reseed a fresh database or migrate the old rows.');
+  }
   db.close();
 }
 

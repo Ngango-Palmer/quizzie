@@ -1,0 +1,49 @@
+category,difficulty,type,question,correct_answer,incorrect_answers
+General Knowledge,easy,multiple,Area 51 is located in which US state?,Nevada,Arizona | New Mexico | Utah
+General Knowledge,easy,multiple,When someone is inexperienced they are said to be what color?,Green,Red | Blue | Yellow
+General Knowledge,medium,multiple,Which mountain has the highest peak in Europe?,"Mount Elbrus, Russia","Shkhara, Georgia | Mount Ararat, Turkey | Mont Blanc, France"
+General Knowledge,medium,boolean,"""Typewriter"" is the longest word that can be typed using only the first row on a QWERTY keyboard.",False,True
+General Knowledge,hard,multiple,"When was ""YouTube"" founded?","February 14, 2005","May 22, 2004 | September 12, 2005 | July 19, 2009"
+General Knowledge,hard,multiple,Which of the following languages does NOT use gender as a part of its grammar?,Turkish,German | Danish | Polish
+Film,easy,multiple,"In Avengers: Infinity War, the Reality Stone (aka the Aether) was kept under safe possession by who?",The Collector,Doctor Strange | The Grandmaster | Scarlet Witch
+Film,easy,multiple,Who portrayed Han Solo in the Star Wars main film series?,Harrison Ford,Peter Cushing | Mark Hamill | Alec Guinness
+Film,medium,multiple,"In the movie ""Back to the Future,"" what speed does Doc Brown's DeLorean need to reach in order to travel through time?",88 mph,77 mph | 100 mph | 70 mph
+Film,medium,multiple,"In Mulan (1998), who is the leader of the Huns?",Shan Yu,Chien-Po | Li Shang | Fa Zhou
+Film,hard,multiple,"Which actors made up the trio in ""The Good, the Bad, and the Ugly""?","Clint Eastwood, Eli Wallach, and Lee Van Cleef","Sergio Leone, Ennio Morricone, and Tonino Delli Colli | Yul Brynner, Steve McQueen, and Charles Bronson | Aldo Giuffrè, Mario Brega, and Luigi Pistilli"
+Film,hard,multiple,"In order to cut costs, what were most of the extras of Mad Max (1979) paid with?",Beer,Fast food | Food stamps | They weren't paid
+Music,easy,multiple,"Whose albums included ""Back in Black"" and ""Ballbreaker""?",AC/DC,Iron Maiden | Black Sabbath | Metallica
+Music,easy,multiple,"""Some people call me the space cowboy"" is the first line from what song?",The Joker,Fandango | Take The Money and Run | Fly Like an Eagle
+Music,medium,multiple,"What animal is featured on the cover of English electronic music group The Prodigy's album, ""The Fat of the Land""?",Crab,Fox | Elephant | Tiger
+Music,medium,boolean,"The 1969 Frank Sinatra Song ""My Way"" was ironically not written by him.",True,False
+Music,hard,multiple,What was the name of the rock band that Nobuo Uematsu formed that played songs from various Final Fantasy games?,The Black Mages,The Final Fantasies | The Espers | The Rock Summoners
+Music,hard,multiple,"How many members are there in the idol group ""µ's""?",9,48 | 6 | 3
+Science & Nature,easy,multiple,Stars consist mainly of hydrogen and which other gas?,Helium,Oxygen | Argon | Nitrogen
+Science & Nature,easy,multiple,71% of the Earth's surface is made up of,Water,Deserts | Continents | Forests
+Science & Nature,medium,multiple,Deionized water is water with which of the following removed?,Iron,Oxygen | Hydrogen | Uncharged atoms
+Science & Nature,medium,boolean,"Scientists accidentally killed the once known world's oldest living creature, a mollusc, known to be aged as 507 years old.",True,False
+Science & Nature,hard,multiple,Where is the Gluteus Maximus muscle located?,Butt,Arm | Head | Torso
+Science & Nature,hard,multiple,What is the standard SI unit for luminous intensity?,Candela,Lumen | Faraday | Coulomb
+Computers,easy,multiple,What does the computer software acronym JVM stand for?,Java Virtual Machine,Java Vendor Machine | Java Visual Machine | Just Virtual Machine
+Computers,easy,boolean,A Mac is not a PC,False,True
+Computers,medium,boolean,The first dual-core CPU was the Intel Pentium D.,False,True
+Computers,medium,multiple,.at is the top-level domain for what country?,Austria,Argentina | Australia | Angola
+Computers,hard,boolean,DHCP stands for Dynamic Host Configuration Port.,False,True
+Computers,hard,multiple,"Lenovo acquired IBM's personal computer division, including the ThinkPad line of laptops and tablets, in what year?",2005,1999 | 2002 | 2008
+Sports,easy,multiple,Who won the 2015 Formula 1 World Championship?,Lewis Hamilton,Nico Rosberg | Sebastian Vettel | Jenson Button
+Sports,easy,multiple,Which team won the 2015-16 English Premier League?,Leicester City,Liverpool | Cheslea | Manchester United
+Sports,medium,multiple,In what country were the 2014 Winter Olympics held in the town of Sochi?,Russia,South Korea | Norway | Canada
+Sports,medium,multiple,What cricketing term denotes a batsman being dismissed with a score of zero?,Duck,Bye | Beamer | Carry
+Sports,hard,multiple,Who scored the injury time winning goal in the 1999 UEFA Champions League final between Manchester United and Bayern Munich?,Ole Gunnar Solskjær,Dwight Yorke | Andy Cole | David Beckham
+Sports,hard,multiple,Which of these European cities was the first to host the modern Summer Olympic Games three times?,London,Paris | Athens | Rome
+Geography,easy,multiple,Which country features a maple leaf on its flag?,Canada,Mexico | Brazil | India
+Geography,easy,boolean,California is larger than Japan.,True,False
+Geography,medium,multiple,What is the only country in the world with a flag that doesn't have four right angles?,Nepal,Panama | Angola | Egypt
+Geography,medium,boolean,The Southeast Asian island of Borneo is politically divided among 3 countries.,True,False
+Geography,hard,multiple,Which country is the Taedong River in?,North Korea,South Korea | Japan | China
+Geography,hard,multiple,Which country was NOT formerly part of Yugoslavia?,Albania,Croatia | Serbia | Macedonia
+History,easy,boolean,"In World War ll, Great Britian used inflatable tanks on the ports of Great Britain to divert Hitler away from Normandy/D-day landing.",True,False
+History,easy,boolean,"The Enlightenment was an era of philosophies, advancements, and scientific theories to improve society.",True,False
+History,medium,multiple,In which one of these cities did the Great Stink of 1858 occur?,London,Berlin | New York | Moscow
+History,medium,multiple,Who was the first wife of King Henry VIII?,Catherine of Aragon,Jane Seymour | Anne Boleyn | Anne of Cleves
+History,hard,multiple,What did the first vending machines in the early 1880's dispense?,Post cards,Alcohol | Cigarettes | Sodas
+History,hard,multiple,Which of these positions did the astronomer and physicist Isaac Newton not hold?,Surveyor to the City of London,Professor of Mathematics | Warden of the Royal Mint | Member of Parliament

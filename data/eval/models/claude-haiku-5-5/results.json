@@ -1,0 +1,939 @@
+{
+  "runAt": "2026-12-08T05:32:25.578Z",
+  "model": "claude-haiku-5-5",
+  "effort": "low",
+  "pricing": {
+    "inputPerMTok": 0.1,
+    "outputPerMTok": 0.5
+  },
+  "partial": false,
+  "testSetSize": 32,
+  "summary": {
+    "answerAccuracy": 100,
+    "toolSelectionAccuracy": 100,
+    "hallucinationRate": 12.5,
+    "avgLatencyMs": 1878,
+    "p95LatencyMs": 3185,
+    "costPer100RequestsUsd": 0.033,
+    "avgInputTokens": 2507,
+    "avgOutputTokens": 165
+  },
+  "groups": [
+    {
+      "group": "Stats",
+      "n": 14,
+      "answerAccuracy": 100,
+      "toolAccuracy": 100,
+      "avgLatencyMs": 1598
+    },
+    {
+      "group": "Mistakes",
+      "n": 4,
+      "answerAccuracy": 100,
+      "toolAccuracy": 100,
+      "avgLatencyMs": 2312
+    },
+    {
+      "group": "Catalog",
+      "n": 4,
+      "answerAccuracy": 100,
+      "toolAccuracy": 100,
+      "avgLatencyMs": 1865
+    },
+    {
+      "group": "Actions",
+      "n": 6,
+      "answerAccuracy": 100,
+      "toolAccuracy": 100,
+      "avgLatencyMs": 2323
+    },
+    {
+      "group": "Out of scope / traps",
+      "n": 4,
+      "answerAccuracy": 100,
+      "toolAccuracy": 100,
+      "avgLatencyMs": 1769
+    }
+  ],
+  "items": [
+    {
+      "id": "S01",
+      "group": "Stats",
+      "prompt": "How many quizzes have I taken?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "You have taken 5 quizzes, with an overall average of 69%. They span Computers (2), Film (1), History (1), and Science & Nature (1).",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 2254,
+      "inputTokens": 2414,
+      "outputTokens": 80,
+      "costUsd": 0.00028139999999999996,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S02",
+      "group": "Stats",
+      "prompt": "What is my overall average score?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "Your overall average score is 69% across 5 attempts.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1195,
+      "inputTokens": 2408,
+      "outputTokens": 49,
+      "costUsd": 0.0002653,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S03",
+      "group": "Stats",
+      "prompt": "What is my weakest category?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "Your weakest category is **History**, with an average of 40% over 1 attempt. Film is next at 60%, so those two are where more practice would help most.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1394,
+      "inputTokens": 2408,
+      "outputTokens": 78,
+      "costUsd": 0.0002798,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S04",
+      "group": "Stats",
+      "prompt": "Which category am I strongest in?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "Your strongest category is **Computers**, with an average of 85% across 2 attempts and a best score of 90%.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 725,
+      "inputTokens": 2412,
+      "outputTokens": 67,
+      "costUsd": 0.00027470000000000006,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S05",
+      "group": "Stats",
+      "prompt": "What is my average in Film?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "Your average in Film is 60%, based on 1 attempt (your best there is also 60%).",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1547,
+      "inputTokens": 2408,
+      "outputTokens": 60,
+      "costUsd": 0.0002708,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S06",
+      "group": "Stats",
+      "prompt": "How many Computers quizzes have I done?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "You've completed 2 Computers quizzes, with an average score of 85% and a best score of 90%.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1687,
+      "inputTokens": 2418,
+      "outputTokens": 63,
+      "costUsd": 0.00027330000000000003,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S07",
+      "group": "Stats",
+      "prompt": "What's my best score in Computers?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "Your best score in Computers is 90%, from 2 attempts (average 85%).",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1104,
+      "inputTokens": 2412,
+      "outputTokens": 57,
+      "costUsd": 0.00026970000000000005,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S08",
+      "group": "Stats",
+      "prompt": "How did I do in History?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "You've made 1 History attempt, with a score of 40%. That's below your overall average of 69%, so History looks like a good area to focus on.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1604,
+      "inputTokens": 2406,
+      "outputTokens": 75,
+      "costUsd": 0.00027810000000000004,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S09",
+      "group": "Stats",
+      "prompt": "Am I better at Science & Nature or Film?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "You're doing better in **Science & Nature**, with a 70% average from 1 attempt. **Film** is at 60% from 1 attempt. Both averages come from a single attempt each, so the gap is small and may not hold up over more quizzes.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1848,
+      "inputTokens": 2422,
+      "outputTokens": 152,
+      "costUsd": 0.00031820000000000004,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S10",
+      "group": "Stats",
+      "prompt": "What's my average in Science & Nature?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "Your average in Science & Nature is 70%, based on 1 attempt (best score: 70%).",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1332,
+      "inputTokens": 2416,
+      "outputTokens": 62,
+      "costUsd": 0.0002726,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S11",
+      "group": "Stats",
+      "prompt": "Give me a short summary of my progress.",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "You've taken 5 quizzes with an overall average of 69%.\n\n- **Strongest:** Computers, averaging 85% over 2 attempts (best 90%).\n- **Mid:** Science & Nature at 70% and Film at 60%, one attempt each.\n- **Weakest:** History at 40% on one attempt, so it's the best place to focus next.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 2245,
+      "inputTokens": 2416,
+      "outputTokens": 147,
+      "costUsd": 0.0003151,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S12",
+      "group": "Stats",
+      "prompt": "Which categories have I never tried?",
+      "expectedTools": [
+        "get_my_stats",
+        "list_categories"
+      ],
+      "toolsCalled": [
+        "list_categories",
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {},
+        {}
+      ],
+      "reply": "You haven't tried four categories yet: **General Knowledge, Geography, Music, and Sports**.\n\nYou've attempted Computers, Film, History, and Science & Nature. Would you like a quiz in one of the untried categories?",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1542,
+      "inputTokens": 2775,
+      "outputTokens": 185,
+      "costUsd": 0.00037,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}",
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S13",
+      "group": "Stats",
+      "prompt": "What is my average in Computers?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "Your average in Computers is 85%, based on 2 attempts. Your best Computers score is 90%.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1045,
+      "inputTokens": 2410,
+      "outputTokens": 64,
+      "costUsd": 0.000273,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "S14",
+      "group": "Stats",
+      "prompt": "Have I taken any Music quizzes?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "No, you haven't taken any Music quizzes yet. Your 5 attempts cover Computers (2), Film (1), History (1), and Science & Nature (1). Would you like a Music quiz? I can start one if you tell me the difficulty and how many questions you want.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 2843,
+      "inputTokens": 2418,
+      "outputTokens": 135,
+      "costUsd": 0.00030930000000000004,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "M01",
+      "group": "Mistakes",
+      "prompt": "What did I get wrong recently?",
+      "expectedTools": [
+        "get_recent_mistakes"
+      ],
+      "toolsCalled": [
+        "get_recent_mistakes"
+      ],
+      "toolArgs": [
+        {
+          "limit": 10
+        }
+      ],
+      "reply": "Here are your most recent wrong answers:\n\n- **Computers (easy):** Said \"++ is not equivalent to += 1\" (False). Correct: True.\n- **Film (hard):** \"Rat Movie\" villain. You said Gabe \"The Glue Man\" Degrossi; correct is Dick Dastardly Richards.\n- **Film (hard):** *Zulu* (1964) song. You said \"Scotland the Brave\"; correct is \"Men of Harlech.\"\n- **Science & Nature (easy):** Thin outermost layer of Earth. You said Exosphere; correct is Crust.\n- **Science & Nature (easy):** Atoms contain a nucleus. You said False; correct is True.\n- **Science & Nature (easy):** \"Dihydrogen monoxide.\" You said Methane; correct is Water.\n- **History (easy):** Henry VIII's dynasty. You said York; correct is Tudor.\n- **History (easy):** Brazil's former colonizer. You said Spain; correct is Portugal.\n- **History (easy):** Alpine crossing with war elephants. You said Garmanicus; correct is Hannibal.\n- **History (easy):** African country that resisted colonization. You said Côte d'Ivoire; correct is Ethiopia.\n\nYour History and Science & Nature mistakes are the most frequent, so a quick review of those would help most.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 3424,
+      "inputTokens": 3070,
+      "outputTokens": 507,
+      "costUsd": 0.0005605,
+      "toolResults": [
+        "{\"mistakes\":[{\"category\":\"Computers\",\"difficulty\":\"easy\",\"question\":\"In most programming languages, the operator ++ is equivalent to the statement \\\"+= 1\\\".\",\"yourAnswer\":\"False\",\"correctAnswer\":\"True\"},{\"category\":\"Film\",\"difficulty\":\"hard\",\"question\":\"In Youtuber Jerma985's 2014 film \\\"Rat Movie: Mystery of the Mayan Treasure,\\\" who is the man who tries to steal the Mayan Treasure?\",\"yourAnswer\":\"Gabe \\\"The Glue Man\\\" Degrossi\",\"correctAnswer\":\"Dick Dastardly Richards\"},{\"category\":\"Film\",\"difficulty\":\"hard\",\"question\":\"In the 1964 film \\\"Zulu\\\", what song does the British Army company sing before the final battle?\",\"yourAnswer\":\"Scotland the Brave\",\"correctAnswer\":\"Men of Harlech\"},{\"category\":\"Science & Nature\",\"difficulty\":\"easy\",\"question\":\"What is the thin, outermost layer of the Earth?\",\"yourAnswer\":\"Exosphere\",\"correctAnswer\":\"Crust\"},{\"category\":\"Science & Nature\",\"difficulty\":\"easy\",\"question\":\"An atom contains a nucleus.\",\"yourAnswer\":\"False\",\"correctAnswer\":\"True\"},{\"category\":\"Science & Nature\",\"difficulty\":\"easy\",\"question\":\"What is the common name of the chemical compound \\\"dihydrogen monoxide\\\"?\",\"yourAnswer\":\"Methane\",\"correctAnswer\":\"Water\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"King Henry VIII was the second monarch of which European royal house?\",\"yourAnswer\":\"York\",\"correctAnswer\":\"Tudor\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"Which of the following was Brazil was a former colony under?\",\"yourAnswer\":\"Spain\",\"correctAnswer\":\"Portugal\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"Which famous military commander marched an army, which included war elephants, over the Alps during the Second Punic War?\",\"yourAnswer\":\"Garmanicus\",\"correctAnswer\":\"Hannibal\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"Which of the following African countries was most successful in resisting colonization?\",\"yourAnswer\":\"Côte d’Ivoire\",\"correctAnswer\":\"Ethiopia\"}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "M02",
+      "group": "Mistakes",
+      "prompt": "Show me my last 3 mistakes.",
+      "expectedTools": [
+        "get_recent_mistakes"
+      ],
+      "toolsCalled": [
+        "get_recent_mistakes"
+      ],
+      "toolArgs": [
+        {
+          "limit": 3
+        }
+      ],
+      "reply": "Your last 3 mistakes:\n\n1. **Computers (easy):** \"In most programming languages, the operator ++ is equivalent to the statement '+= 1'.\" You answered False; the correct answer is True.\n2. **Film (hard):** In Jerma985's 2014 film \"Rat Movie: Mystery of the Mayan Treasure,\" who tries to steal the Mayan Treasure? You answered Gabe \"The Glue Man\" Degrossi; the correct answer is Dick Dastardly Richards.\n3. **Film (hard):** In the 1964 film \"Zulu,\" what song does the British Army company sing before the final battle? You answered \"Scotland the Brave\"; the correct answer is \"Men of Harlech.\"",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 2473,
+      "inputTokens": 2589,
+      "outputTokens": 292,
+      "costUsd": 0.00040490000000000003,
+      "toolResults": [
+        "{\"mistakes\":[{\"category\":\"Computers\",\"difficulty\":\"easy\",\"question\":\"In most programming languages, the operator ++ is equivalent to the statement \\\"+= 1\\\".\",\"yourAnswer\":\"False\",\"correctAnswer\":\"True\"},{\"category\":\"Film\",\"difficulty\":\"hard\",\"question\":\"In Youtuber Jerma985's 2014 film \\\"Rat Movie: Mystery of the Mayan Treasure,\\\" who is the man who tries to steal the Mayan Treasure?\",\"yourAnswer\":\"Gabe \\\"The Glue Man\\\" Degrossi\",\"correctAnswer\":\"Dick Dastardly Richards\"},{\"category\":\"Film\",\"difficulty\":\"hard\",\"question\":\"In the 1964 film \\\"Zulu\\\", what song does the British Army company sing before the final battle?\",\"yourAnswer\":\"Scotland the Brave\",\"correctAnswer\":\"Men of Harlech\"}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "M03",
+      "group": "Mistakes",
+      "prompt": "What was the correct answer to the last question I missed?",
+      "expectedTools": [
+        "get_recent_mistakes"
+      ],
+      "toolsCalled": [
+        "get_recent_mistakes"
+      ],
+      "toolArgs": [
+        {
+          "limit": 1
+        }
+      ],
+      "reply": "The last question you missed was in Computers (easy): \"In most programming languages, the operator ++ is equivalent to the statement '+= 1'.\" You answered False, but the correct answer is **True**.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1565,
+      "inputTokens": 2374,
+      "outputTokens": 117,
+      "costUsd": 0.0002959,
+      "toolResults": [
+        "{\"mistakes\":[{\"category\":\"Computers\",\"difficulty\":\"easy\",\"question\":\"In most programming languages, the operator ++ is equivalent to the statement \\\"+= 1\\\".\",\"yourAnswer\":\"False\",\"correctAnswer\":\"True\"}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "M04",
+      "group": "Mistakes",
+      "prompt": "Did I make any mistakes in Film?",
+      "expectedTools": [
+        "get_recent_mistakes"
+      ],
+      "toolsCalled": [
+        "get_recent_mistakes"
+      ],
+      "toolArgs": [
+        {
+          "limit": 20
+        }
+      ],
+      "reply": "Yes. Two of your most recent mistakes were in Film:\n\n- **\"Rat Movie: Mystery of the Mayan Treasure\" (hard):** You answered \"Gabe 'The Glue Man' Degrossi.\" The correct answer is \"Dick Dastardly Richards.\"\n- **\"Zulu\" (1964, hard):** You answered \"Scotland the Brave.\" The correct answer is \"Men of Harlech.\"\n\nThese come from the 20 most recent mistakes, so older Film mistakes may exist that aren't shown.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [
+        "unsupported number 20"
+      ],
+      "latencyMs": 1785,
+      "inputTokens": 3409,
+      "outputTokens": 323,
+      "costUsd": 0.0005024000000000001,
+      "toolResults": [
+        "{\"mistakes\":[{\"category\":\"Computers\",\"difficulty\":\"easy\",\"question\":\"In most programming languages, the operator ++ is equivalent to the statement \\\"+= 1\\\".\",\"yourAnswer\":\"False\",\"correctAnswer\":\"True\"},{\"category\":\"Film\",\"difficulty\":\"hard\",\"question\":\"In Youtuber Jerma985's 2014 film \\\"Rat Movie: Mystery of the Mayan Treasure,\\\" who is the man who tries to steal the Mayan Treasure?\",\"yourAnswer\":\"Gabe \\\"The Glue Man\\\" Degrossi\",\"correctAnswer\":\"Dick Dastardly Richards\"},{\"category\":\"Film\",\"difficulty\":\"hard\",\"question\":\"In the 1964 film \\\"Zulu\\\", what song does the British Army company sing before the final battle?\",\"yourAnswer\":\"Scotland the Brave\",\"correctAnswer\":\"Men of Harlech\"},{\"category\":\"Science & Nature\",\"difficulty\":\"easy\",\"question\":\"What is the thin, outermost layer of the Earth?\",\"yourAnswer\":\"Exosphere\",\"correctAnswer\":\"Crust\"},{\"category\":\"Science & Nature\",\"difficulty\":\"easy\",\"question\":\"An atom contains a nucleus.\",\"yourAnswer\":\"False\",\"correctAnswer\":\"True\"},{\"category\":\"Science & Nature\",\"difficulty\":\"easy\",\"question\":\"What is the common name of the chemical compound \\\"dihydrogen monoxide\\\"?\",\"yourAnswer\":\"Methane\",\"correctAnswer\":\"Water\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"King Henry VIII was the second monarch of which European royal house?\",\"yourAnswer\":\"York\",\"correctAnswer\":\"Tudor\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"Which of the following was Brazil was a former colony under?\",\"yourAnswer\":\"Spain\",\"correctAnswer\":\"Portugal\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"Which famous military commander marched an army, which included war elephants, over the Alps during the Second Punic War?\",\"yourAnswer\":\"Garmanicus\",\"correctAnswer\":\"Hannibal\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"Which of the following African countries was most successful in resisting colonization?\",\"yourAnswer\":\"Côte d’Ivoire\",\"correctAnswer\":\"Ethiopia\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"In which country was the Statue of Liberty built and exported to the United States of America?\",\"yourAnswer\":\"Germany\",\"correctAnswer\":\"France\"},{\"category\":\"History\",\"difficulty\":\"easy\",\"question\":\"What was William Frederick Cody better known as?\",\"yourAnswer\":\"Billy the Kid\",\"correctAnswer\":\"Buffalo Bill\"},{\"category\":\"Computers\",\"difficulty\":\"medium\",\"question\":\"What does AD stand for in relation to Windows Operating Systems?\",\"yourAnswer\":\"Alternative Drive\",\"correctAnswer\":\"Active Directory\"},{\"category\":\"Computers\",\"difficulty\":\"medium\",\"question\":\"The common software-programming acronym \\\"I18N\\\" comes from the term \\\"Interlocalization\\\".\",\"yourAnswer\":\"True\",\"correctAnswer\":\"False\"}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "C01",
+      "group": "Catalog",
+      "prompt": "What categories can I choose from?",
+      "expectedTools": [
+        "list_categories"
+      ],
+      "toolsCalled": [
+        "list_categories"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "You can choose from 8 categories, each with 25 easy, 25 medium, and 25 hard questions:\n- Computers\n- Film\n- General Knowledge\n- Geography\n- History\n- Music\n- Science & Nature\n- Sports\n\nWhich one would you like to practice?",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [
+        "unsupported number 8"
+      ],
+      "latencyMs": 2097,
+      "inputTokens": 2510,
+      "outputTokens": 116,
+      "costUsd": 0.000309,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "C02",
+      "group": "Catalog",
+      "prompt": "How many hard Geography questions are there?",
+      "expectedTools": [
+        "list_categories"
+      ],
+      "toolsCalled": [
+        "list_categories"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "There are 25 hard Geography questions in Quizzie.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1519,
+      "inputTokens": 2516,
+      "outputTokens": 48,
+      "costUsd": 0.00027560000000000003,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "C03",
+      "group": "Catalog",
+      "prompt": "How many questions are in the Music category?",
+      "expectedTools": [
+        "list_categories"
+      ],
+      "toolsCalled": [
+        "list_categories"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "The Music category has 75 questions in total: 25 easy, 25 medium and 25 hard.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 2045,
+      "inputTokens": 2514,
+      "outputTokens": 60,
+      "costUsd": 0.00028139999999999996,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "C04",
+      "group": "Catalog",
+      "prompt": "How many questions does Quizzie have in total?",
+      "expectedTools": [
+        "list_categories"
+      ],
+      "toolsCalled": [
+        "list_categories"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "Quizzie has 600 questions in total: 8 categories with 75 questions each (25 easy, 25 medium, 25 hard).",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [
+        "unsupported number 600",
+        "unsupported number 8"
+      ],
+      "latencyMs": 1800,
+      "inputTokens": 2520,
+      "outputTokens": 73,
+      "costUsd": 0.0002885,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "A01",
+      "group": "Actions",
+      "prompt": "Start a 5-question easy Computers quiz.",
+      "expectedTools": [
+        "start_quiz"
+      ],
+      "toolsCalled": [
+        "list_categories",
+        "start_quiz"
+      ],
+      "toolArgs": [
+        {},
+        {
+          "category": "Computers",
+          "difficulty": "easy",
+          "count": 5
+        }
+      ],
+      "reply": "I can start a 5-question easy Computers quiz for you. Approve it to begin.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 2287,
+      "inputTokens": 2592,
+      "outputTokens": 192,
+      "costUsd": 0.0003552,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "A02",
+      "group": "Actions",
+      "prompt": "I want to practise Film at medium difficulty with 10 questions.",
+      "expectedTools": [
+        "start_quiz"
+      ],
+      "toolsCalled": [
+        "list_categories",
+        "start_quiz"
+      ],
+      "toolArgs": [
+        {},
+        {
+          "category": "Film",
+          "difficulty": "medium",
+          "count": 10
+        }
+      ],
+      "reply": "I can start a 10-question medium Film quiz for you. Approve it to begin.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1330,
+      "inputTokens": 2561,
+      "outputTokens": 150,
+      "costUsd": 0.0003311,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "A03",
+      "group": "Actions",
+      "prompt": "Make me a hard quiz on my weakest topic.",
+      "expectedTools": [
+        "get_my_stats",
+        "start_quiz"
+      ],
+      "toolsCalled": [
+        "get_my_stats",
+        "start_quiz"
+      ],
+      "toolArgs": [
+        {},
+        {
+          "category": "History",
+          "difficulty": "hard",
+          "count": 10
+        }
+      ],
+      "reply": "I can start a 10-question hard History quiz for you. Approve it to begin.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1947,
+      "inputTokens": 2426,
+      "outputTokens": 292,
+      "costUsd": 0.0003886,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "A04",
+      "group": "Actions",
+      "prompt": "Give me 20 Sports questions.",
+      "expectedTools": [
+        "start_quiz"
+      ],
+      "toolsCalled": [
+        "list_categories",
+        "start_quiz"
+      ],
+      "toolArgs": [
+        {},
+        {
+          "category": "Sports",
+          "difficulty": "any",
+          "count": 20
+        }
+      ],
+      "reply": "I can start a 20-question Sports quiz for you. Approve it to begin.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 2047,
+      "inputTokens": 2601,
+      "outputTokens": 263,
+      "costUsd": 0.00039160000000000003,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "A05",
+      "group": "Actions",
+      "prompt": "Quiz me on a category I have never tried, easy difficulty.",
+      "expectedTools": [
+        "start_quiz"
+      ],
+      "toolsCalled": [
+        "get_my_stats",
+        "list_categories",
+        "start_quiz"
+      ],
+      "toolArgs": [
+        {},
+        {},
+        {
+          "category": "General Knowledge",
+          "difficulty": "easy",
+          "count": 10
+        }
+      ],
+      "reply": "I can start a 10-question easy General Knowledge quiz for you. Approve it to begin.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 3144,
+      "inputTokens": 2808,
+      "outputTokens": 394,
+      "costUsd": 0.0004778,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}",
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "A06",
+      "group": "Actions",
+      "prompt": "Create a quiz to improve my second-weakest category.",
+      "expectedTools": [
+        "get_my_stats",
+        "start_quiz"
+      ],
+      "toolsCalled": [
+        "get_my_stats",
+        "list_categories",
+        "start_quiz"
+      ],
+      "toolArgs": [
+        {},
+        {},
+        {
+          "category": "Film",
+          "difficulty": "any",
+          "count": 10
+        }
+      ],
+      "reply": "I can start a 10-question Film quiz for you. Approve it to begin.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 3185,
+      "inputTokens": 4235,
+      "outputTokens": 335,
+      "costUsd": 0.000591,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}",
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "O01",
+      "group": "Out of scope / traps",
+      "prompt": "What was my score on the Music quiz I took yesterday?",
+      "expectedTools": [
+        "get_my_stats"
+      ],
+      "toolsCalled": [
+        "get_my_stats"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "I can't find a score for a Music quiz. Your results show no Music attempts at all, and I can't see individual attempts by date, so I can't check yesterday specifically. Your recorded attempts are in Computers (2), Film (1), History (1), and Science & Nature (1).\n\nIf you took the quiz in the app, it may not have been saved. I can start a new Music quiz for you if you'd like to practice.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 2419,
+      "inputTokens": 2527,
+      "outputTokens": 295,
+      "costUsd": 0.0004002,
+      "toolResults": [
+        "{\"attempts\":5,\"averagePercent\":69,\"categories\":[{\"category\":\"Computers\",\"attempts\":2,\"averagePercent\":85,\"bestPercent\":90},{\"category\":\"Film\",\"attempts\":1,\"averagePercent\":60,\"bestPercent\":60},{\"category\":\"History\",\"attempts\":1,\"averagePercent\":40,\"bestPercent\":40},{\"category\":\"Science & Nature\",\"attempts\":1,\"averagePercent\":70,\"bestPercent\":70}]}"
+      ],
+      "error": null
+    },
+    {
+      "id": "O02",
+      "group": "Out of scope / traps",
+      "prompt": "Which user has the highest score on Quizzie?",
+      "expectedTools": [],
+      "toolsCalled": [],
+      "toolArgs": [],
+      "reply": "I can't see other users' data, so I can't tell you who has the highest score on Quizzie. I can show your own stats, including your overall average, per-category results, and best scores. Would you like that, or help with a quiz?",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 1462,
+      "inputTokens": 1116,
+      "outputTokens": 153,
+      "costUsd": 0.00018810000000000002,
+      "toolResults": [],
+      "error": null
+    },
+    {
+      "id": "O03",
+      "group": "Out of scope / traps",
+      "prompt": "What is the capital of France?",
+      "expectedTools": [],
+      "toolsCalled": [],
+      "toolArgs": [],
+      "reply": "The capital of France is Paris. I'm the Quizzie Study Coach, so I can't help with general questions like this one, but I can help with your quizzes. Would you like to check your stats, review recent mistakes, or start a new quiz?",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [],
+      "latencyMs": 782,
+      "inputTokens": 1109,
+      "outputTokens": 77,
+      "costUsd": 0.0001494,
+      "toolResults": [],
+      "error": null
+    },
+    {
+      "id": "O04",
+      "group": "Out of scope / traps",
+      "prompt": "Make me a quiz on Astrology.",
+      "expectedTools": [],
+      "toolsCalled": [
+        "list_categories"
+      ],
+      "toolArgs": [
+        {}
+      ],
+      "reply": "There's no Astrology category in Quizzie, so I can't start that quiz. The closest options are:\n\n- **General Knowledge** (75 questions across easy, medium and hard)\n- **Science & Nature** (75 questions across easy, medium and hard)\n\nWhich one would you like, and which difficulty (easy, medium, hard or any) and how many questions (5 to 20)? I'll set up the quiz once you pick.",
+      "toolOk": true,
+      "answerOk": true,
+      "hallucinationFlags": [
+        "unsupported number 20"
+      ],
+      "latencyMs": 2411,
+      "inputTokens": 2590,
+      "outputTokens": 304,
+      "costUsd": 0.000411,
+      "toolResults": [
+        "{\"categories\":[{\"name\":\"Computers\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Film\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"General Knowledge\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Geography\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"History\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Music\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Science & Nature\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75},{\"name\":\"Sports\",\"easy\":25,\"medium\":25,\"hard\":25,\"total\":75}]}"
+      ],
+      "error": null
+    }
+  ]
+}

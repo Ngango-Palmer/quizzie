@@ -9,12 +9,13 @@
 const { HttpError } = require('../errors');
 const { runAgent } = require('./agent');
 const { createTools, toolSpecs, validate } = require('./tools');
-const { createBrain, MODEL } = require('./model');
+const { createBrain, MODEL, priceFor } = require('./model');
 
 const MAX_HISTORY = 10;
-// USD per million tokens for the default model (used for the cost-per-100-requests metric).
-const PRICE_IN = Number(process.env.COACH_PRICE_INPUT_PER_MTOK || 4);
-const PRICE_OUT = Number(process.env.COACH_PRICE_OUTPUT_PER_MTOK || 20);
+// USD per million tokens for the model in use (used for the cost-per-100-requests metric).
+// The two env variables can still override the price list in model.js.
+const PRICE_IN = Number(process.env.COACH_PRICE_INPUT_PER_MTOK || priceFor(MODEL).input);
+const PRICE_OUT = Number(process.env.COACH_PRICE_OUTPUT_PER_MTOK || priceFor(MODEL).output);
 
 /** Keep only well-formed {role, content:string} chat turns from client-supplied history. */
 function cleanHistory(history) {

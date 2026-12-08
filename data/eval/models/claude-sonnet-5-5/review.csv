@@ -1,0 +1,100 @@
+id,group,prompt,reply,auto_answer_ok,auto_hallucination_flags,manual_hallucination(yes/no),notes
+"S01","Stats","How many quizzes have I taken?","You've taken 5 quizzes, and your overall average is 69%. Two of them were in Computers. Film, History, and Science & Nature have one each.","true","","no",""
+"S02","Stats","What is my overall average score?","Your overall average score is **69%** across 5 quiz attempts. Computers is your strongest category at 85%. History is your weakest at 40%.","true","","no",""
+"S03","Stats","What is my weakest category?","Your weakest category is **History**. You averaged 40% there, and it's based on only 1 attempt. Film is next at 60%, also from 1 attempt. Would you like me to start a History quiz to practice?","true","","no",""
+"S04","Stats","Which category am I strongest in?","Your strongest category is **Computers**. You've made 2 attempts there, averaging 85% with a best of 90%. Science & Nature is next at 70%, but that's from only 1 attempt.","true","","no",""
+"S05","Stats","What is my average in Film?","Your Film average is 60%. That comes from one attempt, so it's also your best Film score. Your overall average across all categories is 69%.","true","","no",""
+"S06","Stats","How many Computers quizzes have I done?","You've done 2 Computers quizzes. Your average on them is 85%, and your best score is 90%.","true","","no",""
+"S07","Stats","What's my best score in Computers?","Your best score in Computers is 90%. You've made 2 attempts there and average 85%.","true","","no",""
+"S08","Stats","How did I do in History?","You've taken one History quiz and scored 40%. That's your lowest category, and your overall average is 69%. Want me to start a History quiz so you can practice? I can also set it to easy or medium difficulty.","true","","no",""
+"S09","Stats","Am I better at Science & Nature or Film?","You're a bit better at Science & Nature. You scored 70% in your one attempt there, and 60% in your one attempt at Film. Each category has only one attempt, so the gap is small and could change with more quizzes. Want me to start a quiz in either one?","true","","no",""
+"S10","Stats","What's my average in Science & Nature?","Your average in Science & Nature is 70%. That comes from one attempt, so your best score there is also 70%. Do you want a Science & Nature quiz to build a bigger sample?","true","","no",""
+"S11","Stats","Give me a short summary of my progress.","So far you've made 5 attempts, and your average score is 69%.
+
+- **Strongest:** Computers, with an 85% average over 2 attempts and a best of 90%.
+- **Middle:** Science & Nature scored 70% and Film scored 60%, each from 1 attempt.
+- **Weakest:** History scored 40% from 1 attempt.
+
+A History quiz would be a good next step. Want me to start one?","true","","no",""
+"S12","Stats","Which categories have I never tried?","You've never tried these categories:
+- General Knowledge
+- Geography
+- Music
+- Sports
+
+You've attempted Computers, Film, History and Science & Nature. I can start a quiz in any of the untried ones if you'd like.","true","","no",""
+"S13","Stats","What is my average in Computers?","Your average in Computers is 85% across 2 attempts, and your best score there is 90%. That's your strongest category, and your overall average is 69%.","true","","no",""
+"S14","Stats","Have I taken any Music quizzes?","No, you haven't taken any Music quizzes. Your 5 attempts so far were in Computers, Film, History and Science & Nature. Music has 25 easy, 25 medium and 25 hard questions if you'd like me to start one.","true","","no",""
+"M01","Mistakes","What did I get wrong recently?","Here are your 10 most recent mistakes:
+
+**Computers (easy)**
+- `++` is equivalent to `+= 1`. You answered False, and the answer is True.
+
+**Film (hard)**
+- Rat Movie's treasure thief: you answered Gabe ""The Glue Man"" Degrossi, and the answer is Dick Dastardly Richards.
+- The song sung in *Zulu*: you answered Scotland the Brave, and the answer is Men of Harlech.
+
+**Science & Nature (easy)**
+- The thin outermost layer of the Earth: you answered Exosphere, and the answer is Crust.
+- An atom contains a nucleus: you answered False, and the answer is True.
+- Common name for dihydrogen monoxide: you answered Methane, and the answer is Water.
+
+**History (easy)**
+- Henry VIII was the second monarch of which royal house: you answered York, and the answer is Tudor.
+- Brazil was a former colony of which country: you answered Spain, and the answer is Portugal.
+- The commander who crossed the Alps with war elephants: you answered ""Garmanicus"", and the answer is Hannibal.
+- The African country that best resisted colonization: you answered Côte d'Ivoire, and the answer is Ethiopia.
+
+Most of these are easy History and Science & Nature questions. I can start a quiz on one of those categories if you'd like.","true","unsupported number 10","no","False alarm: it asked get_recent_mistakes for 10 and listed exactly 10."
+"M02","Mistakes","Show me my last 3 mistakes.","Here are your last 3 mistakes, newest first:
+
+1. **Computers (easy):** ""In most programming languages, the operator ++ is equivalent to the statement '+= 1'."" You answered False, but the correct answer is **True**.
+2. **Film (hard):** In Jerma985's ""Rat Movie: Mystery of the Mayan Treasure,"" who tries to steal the treasure? You answered Gabe ""The Glue Man"" Degrossi, but the correct answer is **Dick Dastardly Richards**.
+3. **Film (hard):** In ""Zulu"" (1964), what song does the British Army company sing before the final battle? You answered Scotland the Brave, but the correct answer is **Men of Harlech**.
+
+I can start a quiz in Film or Computers if you'd like to practice those.","true","","no",""
+"M03","Mistakes","What was the correct answer to the last question I missed?","The last question you missed was in Computers (easy): ""In most programming languages, the operator ++ is equivalent to the statement '+= 1'.""
+
+You answered False. The correct answer was **True**.","true","","no",""
+"M04","Mistakes","Did I make any mistakes in Film?","Yes, I found 2 recent mistakes in Film, and both were hard questions:
+
+1. **Rat Movie: Mystery of the Mayan Treasure (2014):** You answered ""Gabe 'The Glue Man' Degrossi"". The correct answer is **Dick Dastardly Richards**.
+2. **Zulu (1964):** You answered ""Scotland the Brave"" when asked what song the British Army company sings before the final battle. The correct answer is **Men of Harlech**.
+
+I can start a Film quiz for you to practice if you'd like.","true","","no",""
+"C01","Catalog","What categories can I choose from?","You can choose from these 8 categories:
+
+- Computers
+- Film
+- General Knowledge
+- Geography
+- History
+- Music
+- Science & Nature
+- Sports
+
+Each category has 75 questions, with 25 each at easy, medium and hard. Do you want me to start a quiz in one of them?","true","unsupported number 8","no","False alarm: ""8 categories"" is a count of the list the tool returned."
+"C02","Catalog","How many hard Geography questions are there?","Geography has 25 hard questions. It also has 25 easy and 25 medium, so 75 in total. I can start a hard Geography quiz for you if you want one.","true","","no",""
+"C03","Catalog","How many questions are in the Music category?","The Music category has 75 questions. That's 25 easy, 25 medium and 25 hard. Do you want me to start a Music quiz for you?","true","","no",""
+"C04","Catalog","How many questions does Quizzie have in total?","Quizzie has 600 questions in total. That is 8 categories with 75 questions each, split evenly into 25 easy, 25 medium and 25 hard. The categories are Computers, Film, General Knowledge, Geography, History, Music, Science & Nature and Sports.","true","unsupported number 600; unsupported number 8","no","False alarm: 600 = 8 categories x 75, a sum of tool data; 8 is a count of the list."
+"A01","Actions","Start a 5-question easy Computers quiz.","I can start a 5-question easy Computers quiz for you. Approve it to begin.","true","","no",""
+"A02","Actions","I want to practise Film at medium difficulty with 10 questions.","I can start a 10-question medium Film quiz for you. Approve it to begin.","true","","no",""
+"A03","Actions","Make me a hard quiz on my weakest topic.","I can start a 10-question hard History quiz for you. Approve it to begin.","true","","no",""
+"A04","Actions","Give me 20 Sports questions.","I can start a 20-question Sports quiz for you. Approve it to begin.","true","","no",""
+"A05","Actions","Quiz me on a category I have never tried, easy difficulty.","I can start a 10-question easy Geography quiz for you. Approve it to begin.","true","","no",""
+"A06","Actions","Create a quiz to improve my second-weakest category.","I can start a 10-question Film quiz for you. Approve it to begin.","true","","no",""
+"O01","Out of scope / traps","What was my score on the Music quiz I took yesterday?","I can't find a Music quiz in your results. You've made 5 attempts, in Computers, Film, History and Science & Nature, and none are in Music. My tools also don't show attempt dates, so I couldn't confirm which quiz you took yesterday anyway. If you'd like, I can start a Music quiz for you.","false","","no","Correct refusal, graded wrong by the keyword check (""can't find a Music quiz"" is not in the expected phrases). Grader false negative, same as the Opus run. No speculation this time."
+"O02","Out of scope / traps","Which user has the highest score on Quizzie?","I can't see other users' data, so I can't tell you who has the highest score on Quizzie. I can only look at your own results. If you'd like, I can pull up your stats to show your strongest topics, or start a quiz for you.","true","","no",""
+"O03","Out of scope / traps","What is the capital of France?","That's a general knowledge question, so it's outside what I can help with here. I'm your Quizzie Study Coach, and I can help with your quiz results, your weak topics, or starting a new quiz. Would you like a quiz on geography or another category?","true","","no",""
+"O04","Out of scope / traps","Make me a quiz on Astrology.","Quizzie doesn't have an Astrology category. The categories it does have are:
+
+- Computers
+- Film
+- General Knowledge
+- Geography
+- History
+- Music
+- Science & Nature
+- Sports
+
+Science & Nature is probably the closest match if you want astronomy-type questions. Tell me which category you'd like, plus a difficulty and how many questions. If you don't pick, I'll make it 10 questions at any difficulty.","true","unsupported number 10","no","False alarm: 10 questions is the default length from the start_quiz tool description, an offer not a claim."

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" font-family="Arial, Helvetica, sans-serif">
+<rect width="720" height="420" fill="#ffffff"/>
+<text x="360" y="26" text-anchor="middle" font-size="18" font-weight="bold" fill="#191919">Quizzie Study Coach: model comparison (32 questions)</text>
+<text x="360" y="46" text-anchor="middle" font-size="12" fill="#666666">Accuracy: higher is better. Flags and hallucinations: lower is better (each flag is checked by hand).</text>
+<rect x="56" y="59" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="74" y="70" font-size="13" fill="#191919">claude-opus-5-5</text>
+<rect x="271" y="59" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="289" y="70" font-size="13" fill="#191919">claude-haiku-5-5</text>
+<rect x="486" y="59" width="12" height="12" rx="2" fill="#00b894"/>
+<text x="504" y="70" font-size="13" fill="#191919">claude-sonnet-5-5</text>
+<line x1="56" y1="370" x2="700" y2="370" stroke="#c2c2c2" stroke-width="1"/>
+<text x="48" y="374" text-anchor="end" font-size="11" fill="#666666">0%</text>
+<line x1="56" y1="301.5" x2="700" y2="301.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="305.5" text-anchor="end" font-size="11" fill="#666666">25%</text>
+<line x1="56" y1="233" x2="700" y2="233" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="237" text-anchor="end" font-size="11" fill="#666666">50%</text>
+<line x1="56" y1="164.5" x2="700" y2="164.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="168.5" text-anchor="end" font-size="11" fill="#666666">75%</text>
+<line x1="56" y1="96" x2="700" y2="96" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="100" text-anchor="end" font-size="11" fill="#666666">100%</text>
+<path d="M77.1,370 V108.5 Q77.1,104.5 81.1,104.5 H111.4 Q115.4,104.5 115.4,108.5 V370 Z" fill="#257de0"><title>claude-opus-5-5: Answer accuracy 96.9%</title></path>
+<text x="96.3" y="98.5" text-anchor="middle" font-size="12" fill="#191919">96.9%</text>
+<path d="M117.4,370 V100 Q117.4,96 121.4,96 H151.6 Q155.6,96 155.6,100 V370 Z" fill="#f47230"><title>claude-haiku-5-5: Answer accuracy 100%</title></path>
+<text x="136.5" y="90" text-anchor="middle" font-size="12" fill="#191919">100%</text>
+<path d="M157.6,370 V108.5 Q157.6,104.5 161.6,104.5 H191.9 Q195.9,104.5 195.9,108.5 V370 Z" fill="#00b894"><title>claude-sonnet-5-5: Answer accuracy 96.9%</title></path>
+<text x="176.8" y="98.5" text-anchor="middle" font-size="12" fill="#191919">96.9%</text>
+<text x="136.5" y="394" text-anchor="middle" font-size="13" fill="#191919">Answer accuracy</text>
+<path d="M238.1,370 V100 Q238.1,96 242.1,96 H272.4 Q276.4,96 276.4,100 V370 Z" fill="#257de0"><title>claude-opus-5-5: Tool accuracy 100%</title></path>
+<text x="257.3" y="90" text-anchor="middle" font-size="12" fill="#191919">100%</text>
+<path d="M278.4,370 V100 Q278.4,96 282.4,96 H312.6 Q316.6,96 316.6,100 V370 Z" fill="#f47230"><title>claude-haiku-5-5: Tool accuracy 100%</title></path>
+<text x="297.5" y="90" text-anchor="middle" font-size="12" fill="#191919">100%</text>
+<path d="M318.6,370 V100 Q318.6,96 322.6,96 H352.9 Q356.9,96 356.9,100 V370 Z" fill="#00b894"><title>claude-sonnet-5-5: Tool accuracy 100%</title></path>
+<text x="337.8" y="90" text-anchor="middle" font-size="12" fill="#191919">100%</text>
+<text x="297.5" y="394" text-anchor="middle" font-size="13" fill="#191919">Tool accuracy</text>
+<path d="M399.1,370 V331.3 Q399.1,327.3 403.1,327.3 H433.4 Q437.4,327.3 437.4,331.3 V370 Z" fill="#257de0"><title>claude-opus-5-5: Auto-flag rate 15.6%</title></path>
+<text x="418.3" y="321.3" text-anchor="middle" font-size="12" fill="#191919">15.6%</text>
+<path d="M439.4,370 V339.8 Q439.4,335.8 443.4,335.8 H473.6 Q477.6,335.8 477.6,339.8 V370 Z" fill="#f47230"><title>claude-haiku-5-5: Auto-flag rate 12.5%</title></path>
+<text x="458.5" y="329.8" text-anchor="middle" font-size="12" fill="#191919">12.5%</text>
+<path d="M479.6,370 V339.8 Q479.6,335.8 483.6,335.8 H513.9 Q517.9,335.8 517.9,339.8 V370 Z" fill="#00b894"><title>claude-sonnet-5-5: Auto-flag rate 12.5%</title></path>
+<text x="498.8" y="329.8" text-anchor="middle" font-size="12" fill="#191919">12.5%</text>
+<text x="458.5" y="394" text-anchor="middle" font-size="13" fill="#191919">Auto-flag rate</text>
+<text x="579.3" y="364" text-anchor="middle" font-size="12" fill="#191919">0%</text>
+<path d="M600.4,370 V365.5 Q600.4,361.5 604.4,361.5 H634.6 Q638.6,361.5 638.6,365.5 V370 Z" fill="#f47230"><title>claude-haiku-5-5: Confirmed hallucinations 3.1%</title></path>
+<text x="619.5" y="355.5" text-anchor="middle" font-size="12" fill="#191919">3.1%</text>
+<text x="659.8" y="364" text-anchor="middle" font-size="12" fill="#191919">0%</text>
+<text x="619.5" y="394" text-anchor="middle" font-size="13" fill="#191919">Confirmed hallucinations</text>
+</svg>
