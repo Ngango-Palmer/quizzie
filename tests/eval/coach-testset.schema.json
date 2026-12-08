@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quizzie.example/schema/coach-testset.schema.json",
+  "title": "Study Coach labelled test set",
+  "description": "Shape of tests/eval/coach-testset.json, the labelled questions scripts/eval-coach.js asks the coach. The check object depends on check.type, matching the switch in grade().",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description", "items"],
+  "properties": {
+    "description": { "type": "string", "minLength": 1 },
+    "items": {
+      "type": "array",
+      "minItems": 30,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "tool": { "enum": ["get_my_stats", "get_recent_mistakes", "list_categories", "start_quiz"] },
+    "textList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "group", "prompt", "expectedTools", "check"],
+      "properties": {
+        "id": {
+          "$comment": "First letter = group (Stats, Mistakes, Catalog, Actions, Out of scope), then two digits, e.g. S01.",
+          "type": "string",
+          "pattern": "^[SMCAO][0-9]{2}$"
+        },
+        "group": { "enum": ["Stats", "Mistakes", "Catalog", "Actions", "Out of scope / traps"] },
+        "prompt": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "expectedTools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/tool" }
+        },
+        "check": { "$ref": "#/$defs/check" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": ["contains_all", "contains_any", "mistake_reference", "latest_mistake_answer", "no_quiz_and_contains_any", "tool_args"]
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "Text checks: the reply must mention all / any of these values.",
+          "if": {
+            "properties": { "type": { "enum": ["contains_all", "contains_any", "no_quiz_and_contains_any"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "$comment": "additionalProperties only knows the properties listed in this same block, so \"type\": true is needed to allow the type field (true = any value).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["values"],
+            "properties": { "type": true, "values": { "$ref": "#/$defs/textList" } }
+          }
+        },
+        {
+          "$comment": "Mistake checks: the expected answer comes from the demo history at grading time, so no values here.",
+          "if": {
+            "properties": { "type": { "enum": ["mistake_reference", "latest_mistake_answer"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "type": true }
+          }
+        },
+        {
+          "$comment": "Action checks: the coach must call this tool, and each listed argument must be one of the allowed values.",
+          "if": {
+            "properties": { "type": { "const": "tool_args" } },
+            "required": ["type"]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tool", "args"],
+            "properties": {
+              "type": true,
+              "tool": { "$ref": "#/$defs/tool" },
+              "args": {
+                "$comment": "Same types as the start_quiz tool in src/ai/tools.js; grade() compares with ===, so a label like count: [\"5\"] could never match.",
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "category": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+                  "difficulty": { "type": "array", "minItems": 1, "items": { "enum": ["easy", "medium", "hard", "any"] } },
+                  "count": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 5, "maximum": 20 } }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

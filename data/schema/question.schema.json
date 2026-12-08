@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quizzie.example/schema/question.schema.json",
+  "title": "Quizzie question",
+  "description": "One record of the question bank (data/questions.json). Same shape as an Open Trivia DB result, plus an optional team-written explanation. Checked by src/dataValidation.js before the seed script loads it into SQLite.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["category", "difficulty", "type", "question", "correct_answer", "incorrect_answers", "explanation"],
+  "properties": {
+    "category": { "$ref": "#/$defs/trimmedText" },
+    "difficulty": { "enum": ["easy", "medium", "hard"] },
+    "type": { "enum": ["multiple", "boolean"] },
+    "question": { "$ref": "#/$defs/trimmedText", "type": "string", "maxLength": 500 },
+    "correct_answer": { "$ref": "#/$defs/trimmedText" },
+    "incorrect_answers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/trimmedText" },
+      "uniqueItems": true
+    },
+    "explanation": { "type": ["string", "null"] }
+  },
+  "allOf": [
+    {
+      "$comment": "True/false questions: the answer is the word True or False and the only wrong choice is the other word.",
+      "if": { "properties": { "type": { "const": "boolean" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "correct_answer": { "enum": ["True", "False"] },
+          "incorrect_answers": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "enum": ["True", "False"] } }
+        }
+      }
+    },
+    {
+      "$comment": "Multiple-choice questions always show 4 choices: 1 right + 3 wrong.",
+      "if": { "properties": { "type": { "const": "multiple" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "incorrect_answers": { "type": "array", "minItems": 3, "maxItems": 3 }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "trimmedText": {
+      "$comment": "Non-empty text with no space, tab or newline at either end (a line break inside the text is fine). A stray space makes ' Hola' and 'Hola' different answers.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S([\\s\\S]*\\S)?$"
+    }
+  }
+}
