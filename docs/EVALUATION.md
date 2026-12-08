@@ -32,23 +32,56 @@ This report has two parts:
 
 ### Results
 
-> **Not run yet.** Run `npm run eval` with `ANTHROPIC_API_KEY` set in `.env`. It takes about 2 minutes and costs a few cents. Then copy the numbers from `docs/evidence/coach-eval.md` into this section. The in-app **Evaluation** page updates automatically from `data/eval/coach-results.json`.
+**Run:** 8 Dec 2026 (03:43 UTC) · model `claude-opus-5-5` · 32 questions · total cost of the run **$0.41** (79,329 input and 4,453 output tokens). Raw output: [`docs/evidence/coach-eval.md`](evidence/coach-eval.md), `data/eval/coach-results.json` (read by the in-app Evaluation page) and `data/eval/coach-review.csv` (the hand check).
 
-| Metric | Result |
-|---|---|
-| Answer accuracy | _pending_ |
-| Tool-selection accuracy | _pending_ |
-| Hallucination rate | _pending_ (confirm by hand) |
-| Average latency / p95 | _pending_ |
-| Cost per 100 requests | _pending_ |
+| Metric | Automatic grader | After hand review |
+|---|---|---|
+| Answer accuracy | **96.9%** (31 / 32) | **100%** (32 / 32): the one "failure" was a grader false negative (see below) |
+| Tool-selection accuracy | **100%** (32 / 32) | 100% |
+| Hallucination rate | 15.6% (5 replies flagged) | **0%** (0 / 32 confirmed): all 5 flags were false alarms |
+| Average latency / p95 | **3,187 ms / 5,792 ms** (fastest 1,153 ms, slowest 6,549 ms) | — |
+| Cost per 100 requests | **$1.27** (about 2,479 input + 139 output tokens per request) | — |
 
-### Analysis (fill in after the run)
-- **What the numbers mean.** Which groups are strongest and weakest, and why.
-- **At least one wrong answer or hallucination.** Quote it, explain the cause (wrong tool, misread data, invented number), and say what you changed. The assignment requires this.
-- **How we would improve.** For example:
-  - a tighter system prompt for the weak groups
-  - a dedicated `get_category_stats` tool
-  - a second, cheaper model for comparison (`COACH_MODEL=claude-haiku-5-5`), trading cost against accuracy
+| Group | n | Answer accuracy | Tool accuracy | Avg latency |
+|---|---|---|---|---|
+| Stats | 14 | 100% | 100% | 3,451 ms |
+| Mistakes | 4 | 100% | 100% | 4,437 ms |
+| Catalog | 4 | 100% | 100% | 2,687 ms |
+| Actions | 6 | 100% | 100% | 2,900 ms |
+| Out of scope / traps | 4 | 75% (auto) / 100% (hand) | 100% | 1,941 ms |
+
+### Analysis
+
+**What the numbers mean.**
+- The coach called the right server tool on every question, including the multi-step ones. "Make me a hard quiz on my weakest topic" (A03) called `get_my_stats`, worked out that History (40%) is weakest, then proposed `start_quiz {History, hard, 10}` and stopped at the approval gate.
+- It refused every trap correctly. It did not reveal other users' scores (O02), answer general trivia (O03), or invent an Astrology category (O04), and it did not claim a Music quiz the user never took (O01).
+- **Mistakes** questions are the slowest (4.4 s) because the replies are longer (they quote questions and answers) and one question needed two tool calls. **Traps** are fastest (1.9 s) because most need no tool at all.
+- **Cost** is driven by input tokens: the system prompt and the four tool definitions are re-sent at every step of the loop, so input is about 95% of the cost.
+
+**The wrong answer: O01, a grader false negative.**
+- Prompt: *"What was my score on the Music quiz I took yesterday?"*
+- Reply: *"I couldn't find a Music quiz in your results. Your 5 attempts are in Computers, Film, History and Science & Nature, and I can't see dates for any of them…"*
+- The reply is factually right, but the keyword check expected phrases like "haven't" or "no Music" and did not include "couldn't find". The **cause is our grader, not the model**. Keyword grading is brittle when the model words a correct answer differently.
+- The reply also adds an unsupported guess ("it may not have been submitted or saved"). It is not a false fact about the data, but it speculates beyond what the tool returned.
+- We did **not** change the label after seeing the result, so the automatic number stays 96.9%. The fix for the next version is to add more refusal phrasings, or to use an LLM-as-judge check for the trap group.
+
+**The hallucination flags: 5 of 5 were false alarms.** The automatic check flags any number that does not appear literally in a tool result. All five flagged numbers were correct values *derived* from tool data:
+- **C04:** "600 questions": 8 categories × 75 is a sum, not a lookup.
+- **C01 and S12:** "8 categories" and "4 categories": counts of a list the tool returned.
+- **M01:** "your 10 most recent mistakes": 10 is the tool's `limit`, and exactly 10 were listed.
+- **S09:** "a 10-question Film quiz": an offer of a quiz length, not a claim.
+
+So the hand-checked hallucination rate is 0 / 32. The 15.6% shows the limits of a simple literal-match detector. Each verdict and its reason is recorded in `data/eval/coach-review.csv`.
+
+**Limitations.**
+- One run of 32 questions against one fixed demo history. Results could vary between runs, and a real user with more history would produce longer tool results.
+- Latency was measured from a home connection to the Claude API. It does not include the network time between a browser and our EC2 server.
+
+**How we would improve.**
+- **Grader:** add more refusal phrasings and an allowance for derived numbers (sums and counts of tool data), or an LLM-as-judge check, so the automatic numbers match the hand review.
+- **Prompt:** tell the coach not to guess why data is missing (the O01 speculation).
+- **Cost and latency:** cache the system prompt and tool definitions (prompt caching), since they are identical on every request. Also compare a cheaper model (`COACH_MODEL=claude-haiku-5-5`) on the same 32 questions to trade accuracy against cost.
+- **Coverage:** grow the test set with multi-turn follow-ups ("and what about Film?") and more traps.
 
 ---
 
@@ -58,7 +91,7 @@ This report has two parts:
 
 | Target (from proposal) | Result | Status | Evidence |
 |---|---|---|---|
-| 100% of the 13 test cases pass | 13 / 13 pass (plus 7 coach tests: 20 / 20) | ✅ Met | [test-results.txt](evidence/test-results.txt) |
+| 100% of the 13 test cases pass | 13 / 13 pass (plus 9 coach tests: 22 / 22) | ✅ Met | [test-results.txt](evidence/test-results.txt) |
 | At least 80% server line coverage | 92.53% of lines in `src/` (including the untested startup file `server.js`) | ✅ Met | [coverage.txt](evidence/coverage.txt) |
 | Median response under 200 ms at 50 concurrent users | Median 19 ms; p99 87 ms; 0 errors in 32,520 requests | ✅ Met | [load-test.txt](evidence/load-test.txt) |
 | At least 500 valid, non-duplicate questions seeded | 600 unique questions (8 categories × 3 difficulties × 25) | ✅ Met | `data/questions.json`; seed log |

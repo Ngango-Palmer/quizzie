@@ -1,28 +1,30 @@
-✔ TC01 register creates an account, sets a session cookie and stores only a bcrypt hash (33.46675ms)
-✔ TC02 starting a quiz returns questions without any correct answers (9.060208ms)
-✔ TC03 an all-correct submission scores 100% with feedback for every question (7.034583ms)
-✔ TC04 a mixed submission (right, wrong, blank) is scored correctly (5.85575ms)
-✔ TC05 history and stats are correct after 3 attempts (10.111083ms)
-✔ TC06 registering a duplicate username returns 409 (4.394584ms)
-✔ TC07 logging in with the wrong password returns 401 (7.55975ms)
-✔ TC08 invalid quiz input returns 400 (8.976959ms)
-✔ TC09 submitting after the time limit returns 409 (4.930042ms)
-✔ TC10 submitting the same quiz twice returns 409 (5.20875ms)
-✔ TC11 submitting another user's quiz returns 403 (6.727208ms)
-✔ TC12 logged-out access to protected routes returns 401 (7.463417ms)
-✔ TC13 SQL injection input is rejected and does not bypass login (8.943042ms)
-✔ CO01 coach returns 503 when no AI client is configured (39.492625ms)
-✔ CO02 coach requires login and a non-empty message (8.023792ms)
-✔ CO03 the server executes the tool Claude picks, scoped to the logged-in user (6.030166ms)
-✔ CO04 start_quiz tool creates a real quiz for the user, without answers (6.888334ms)
-✔ CO05 invalid tool input goes back to Claude as an error so it can correct itself (4.90525ms)
-✔ CO06 a user's coach only ever sees their own mistakes (9.017041ms)
-✔ CO07 refusals and unknown tools are handled; every request is logged with latency and tokens (5.40775ms)
-ℹ tests 20
+✔ TC01 register creates an account, sets a session cookie and stores only a bcrypt hash (70.362292ms)
+✔ TC02 starting a quiz returns questions without any correct answers (13.258125ms)
+✔ TC03 an all-correct submission scores 100% with feedback for every question (9.697708ms)
+✔ TC04 a mixed submission (right, wrong, blank) is scored correctly (10.557417ms)
+✔ TC05 history and stats are correct after 3 attempts (15.540834ms)
+✔ TC06 registering a duplicate username returns 409 (6.829166ms)
+✔ TC07 logging in with the wrong password returns 401 (11.578209ms)
+✔ TC08 invalid quiz input returns 400 (11.614333ms)
+✔ TC09 submitting after the time limit returns 409 (7.850833ms)
+✔ TC10 submitting the same quiz twice returns 409 (8.512583ms)
+✔ TC11 submitting another user's quiz returns 403 (10.247541ms)
+✔ TC12 logged-out access to protected routes returns 401 (10.730542ms)
+✔ TC13 SQL injection input is rejected and does not bypass login (14.751333ms)
+✔ CO01 without an API key the coach answers with the scripted stand-in brain (as in the reference) (80.599667ms)
+✔ CO02 coach requires login and a valid message (11.4265ms)
+✔ CO03 the server executes the tool Claude picks, for the logged-in user, and sends the result back (8.540917ms)
+✔ CO04 start_quiz is a side effect: it stops at the approval gate, then /approve creates a real quiz (11.875125ms)
+✔ CO05 /approve re-validates input and only accepts side-effect tools (11.785916ms)
+✔ CO06 bad arguments and invented tools come back to the model as errors, without running anything (6.39975ms)
+✔ CO07 a user's coach only ever sees their own mistakes (14.584584ms)
+✔ CO08 refusals are handled and every request is logged with latency and tokens (8.318ms)
+✔ CO09 the model adapter groups parallel tool results into one user message (1.089167ms)
+ℹ tests 22
 ℹ suites 0
-ℹ pass 20
+ℹ pass 22
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 298.493
+ℹ duration_ms 761.282958
